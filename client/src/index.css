@@ -1,0 +1,363 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ZACKERZ — Elite club, quiet-luxury palette */
+:root {
+  --button-outline: rgba(28, 24, 20, 0.1);
+  --badge-outline: rgba(28, 24, 20, 0.05);
+  --opaque-button-border-intensity: -8;
+  --elevate-1: rgba(28, 24, 20, 0.03);
+  --elevate-2: rgba(28, 24, 20, 0.07);
+
+  /* Elite club — cream surfaces on navy + gold + sage */
+  --background: 40 20% 92%;
+  --foreground: 222 45% 9%;
+  --border: 222 10% 78%;
+  --card: 40 30% 99%;
+  --card-foreground: 222 45% 9%;
+  --card-border: 222 12% 82%;
+  --sidebar: 42 20% 92%;
+  --sidebar-foreground: 222 28% 13%;
+  --sidebar-border: 40 14% 86%;
+  --sidebar-primary: 222 42% 22%;
+  --sidebar-primary-foreground: 40 36% 98%;
+  --sidebar-accent: 42 16% 88%;
+  --sidebar-accent-foreground: 222 28% 13%;
+  --sidebar-ring: 222 42% 22%;
+  --popover: 40 36% 98%;
+  --popover-foreground: 222 28% 13%;
+  --popover-border: 40 16% 89%;
+
+  /* Deep navy primary (the heritage base) */
+  --primary: 222 52% 15%;
+  --primary-foreground: 40 36% 98%;
+
+  /* Muted gold secondary (medallion gold) */
+  --secondary: 43 48% 42%;
+  --secondary-foreground: 222 40% 14%;
+
+  --muted: 222 8% 86%;
+  --muted-foreground: 222 10% 32%;
+  --accent: 222 8% 88%;
+  --accent-foreground: 222 28% 14%;
+  --destructive: 0 62% 42%;
+  --destructive-foreground: 40 36% 98%;
+  --input: 222 10% 70%;
+  --ring: 222 52% 15%;
+  --chart-1: 222 42% 22%;
+  --chart-2: 43 42% 46%;
+  --chart-3: 110 18% 40%;
+  --chart-4: 35 40% 50%;
+  --chart-5: 200 30% 45%;
+  --font-sans: Satoshi, Inter, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: Menlo, monospace;
+  --radius: 0.5rem;
+  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0);
+  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0);
+  --shadow-sm: 0px 1px 2px -1px hsl(222 45% 9% / 0.08);
+  --shadow: 0px 2px 4px -1px hsl(222 45% 9% / 0.10);
+  --shadow-md: 0px 4px 10px -2px hsl(222 45% 9% / 0.14);
+  --shadow-lg: 0px 8px 20px -4px hsl(222 45% 9% / 0.18);
+  --shadow-xl: 0px 14px 32px -6px hsl(222 45% 9% / 0.22);
+  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0);
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+
+  --sidebar-primary-border: hsl(var(--sidebar-primary));
+  --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --sidebar-accent-border: hsl(var(--sidebar-accent));
+  --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --primary-border: hsl(var(--primary));
+  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --secondary-border: hsl(var(--secondary));
+  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --muted-border: hsl(var(--muted));
+  --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --accent-border: hsl(var(--accent));
+  --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --destructive-border: hsl(var(--destructive));
+  --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+}
+
+.dark {
+  --button-outline: rgba(241, 237, 228, 0.1);
+  --badge-outline: rgba(241, 237, 228, 0.05);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(241, 237, 228, 0.04);
+  --elevate-2: rgba(241, 237, 228, 0.08);
+  --background: 222 35% 9%;
+  --foreground: 42 24% 90%;
+  --border: 222 20% 20%;
+  --card: 222 30% 13%;
+  --card-foreground: 42 24% 90%;
+  --card-border: 222 20% 18%;
+  --sidebar: 222 30% 11%;
+  --sidebar-foreground: 42 24% 90%;
+  --sidebar-border: 222 20% 19%;
+  --sidebar-primary: 43 42% 52%;
+  --sidebar-primary-foreground: 222 40% 12%;
+  --sidebar-accent: 222 20% 17%;
+  --sidebar-accent-foreground: 42 24% 90%;
+  --sidebar-ring: 43 42% 52%;
+  --popover: 222 30% 13%;
+  --popover-foreground: 42 24% 90%;
+  --popover-border: 222 20% 19%;
+  --primary: 43 42% 52%;
+  --primary-foreground: 222 45% 12%;
+  --secondary: 43 38% 60%;
+  --secondary-foreground: 222 40% 12%;
+  --muted: 222 20% 18%;
+  --muted-foreground: 42 12% 64%;
+  --accent: 222 20% 17%;
+  --accent-foreground: 42 24% 90%;
+  --destructive: 0 55% 52%;
+  --destructive-foreground: 42 24% 95%;
+  --input: 222 18% 28%;
+  --ring: 43 42% 52%;
+  --chart-1: 43 42% 52%;
+  --chart-2: 222 40% 60%;
+  --chart-3: 110 20% 55%;
+  --chart-4: 35 45% 60%;
+  --chart-5: 200 35% 58%;
+  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0);
+  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0);
+  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 1px 2px -1px hsl(0 0% 0% / 0.2);
+  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 1px 2px -1px hsl(0 0% 0% / 0.2);
+  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 3px 6px -1px hsl(0 0% 0% / 0.3);
+  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 6px 12px -2px hsl(0 0% 0% / 0.35);
+  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 10px 20px -3px hsl(0 0% 0% / 0.4);
+  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0);
+  --sidebar-primary-border: hsl(var(--sidebar-primary));
+  --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --sidebar-accent-border: hsl(var(--sidebar-accent));
+  --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --primary-border: hsl(var(--primary));
+  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --secondary-border: hsl(var(--secondary));
+  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --muted-border: hsl(var(--muted));
+  --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --accent-border: hsl(var(--accent));
+  --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --destructive-border: hsl(var(--destructive));
+  --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  input[type='search']::-webkit-search-cancel-button {
+    @apply hidden;
+  }
+  [contenteditable][data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: hsl(var(--muted-foreground));
+    pointer-events: none;
+  }
+  .font-display { font-family: var(--font-serif); }
+  .text-balance { text-wrap: balance; }
+
+  /* Heritage medallion jacquard — cream ground, gold fleurs */
+  .paper-grain {
+    background-color: hsl(var(--background));
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23d9c08a' stroke-width='1' opacity='0.34'%3E%3Cpath d='M24 5 L29 19 L43 24 L29 29 L24 43 L19 29 L5 24 L19 19 Z'/%3E%3Ccircle cx='24' cy='24' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  /* Two-stripe country-club rule */
+  .stripe-rule {
+    border: 0;
+    height: 6px;
+    background:
+      linear-gradient(hsl(var(--secondary) / 0.85), hsl(var(--secondary) / 0.85)) center / 100% 2px no-repeat,
+      linear-gradient(hsl(var(--secondary) / 0.85), hsl(var(--secondary) / 0.85)) center / 100% 1px no-repeat;
+    background-position: 0 1px, 0 4px;
+  }
+
+  /* Heritage navy (near-black) block with gold medallion pattern (dark sections) */
+  .heritage-navy {
+    background-color: hsl(222 52% 10%);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23d9c08a' stroke-width='1' opacity='0.34'%3E%3Cpath d='M24 5 L29 19 L43 24 L29 29 L24 43 L19 29 L5 24 L19 19 Z'/%3E%3Ccircle cx='24' cy='24' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .hairline { border-color: hsl(222 10% 78%); }
+
+  /* Near-black ink surface — deepest tonal anchor */
+  .ink-surface {
+    background-color: hsl(222 45% 7%);
+    color: hsl(40 30% 92%);
+  }
+
+  /* Tonal step between cream and navy — soft graphite band */
+  .graphite-band {
+    background-color: hsl(222 12% 90%);
+    background-image: linear-gradient(180deg, hsl(222 14% 92%), hsl(222 10% 88%));
+  }
+
+  /* ===== World map — high-contrast designer styling ===== */
+  /* Light mode = default; dark mode overrides below under .dark */
+  .map-canvas {
+    background: radial-gradient(120% 100% at 50% 40%, hsl(222 30% 88%), hsl(222 35% 80%));
+    box-shadow: 0 20px 50px -12px hsl(222 30% 70% / 0.4), inset 0 0 0 1px hsl(222 20% 75% / 0.5);
+    border-color: hsl(43 40% 55% / 0.4);
+    transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.35s ease;
+  }
+  .map-canvas:hover {
+    border-color: hsl(43 60% 45% / 0.55);
+    box-shadow:
+      0 24px 60px -12px hsl(222 30% 70% / 0.5),
+      inset 0 0 0 1px hsl(43 50% 60% / 0.4),
+      0 0 40px -10px hsl(43 60% 50% / 0.2);
+  }
+  .map-ocean-mid { stop-color: hsl(222 30% 86%); }
+  .map-ocean-edge { stop-color: hsl(222 35% 78%); }
+  .map-land { fill: hsl(222 10% 70%); transition: fill 0.2s ease; }
+  .map-land:hover { fill: hsl(222 12% 62%); }
+  .map-country-border { stroke: hsl(43 30% 50% / 0.5); }
+  .map-country { transition: fill 0.2s ease, stroke 0.2s ease, filter 0.2s ease; cursor: pointer; }
+  .map-country:hover {
+    fill: hsl(43 20% 60%);
+    stroke: hsl(43 85% 65%);
+    stroke-width: 1;
+    filter: drop-shadow(0 0 4px hsl(43 90% 55% / 0.9)) drop-shadow(0 0 8px hsl(43 90% 50% / 0.6));
+  }
+  .map-graticule { stroke: hsl(222 20% 50% / 0.12); }
+  .map-marker-halo { fill: hsl(43 85% 48% / 0.18); }
+  .map-marker-core { fill: hsl(43 80% 42%); stroke: hsl(43 85% 56%); stroke-width: 0.8; }
+  .map-marker-count { fill: hsl(40 30% 98%); }
+  .map-pulse-ring {
+    fill: none; stroke: hsl(43 80% 45%); stroke-width: 1.5; opacity: 0.5;
+    transform-origin: center;
+    animation: map-pulse 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  .map-pulse-delay { animation-delay: 1.3s; }
+  @keyframes map-pulse {
+    0% { opacity: 0.55; transform: scale(0.5); }
+    70% { opacity: 0; transform: scale(1.6); }
+    100% { opacity: 0; transform: scale(1.6); }
+  }
+  .map-legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 9999px; }
+  /* Chapter flags + gates */
+  .map-flag-pole { fill: hsl(30 25% 30%); stroke: hsl(30 20% 20%); stroke-width: 0.3; }
+  .map-chapter-flag { stroke: hsl(30 45% 32% / 0.7); stroke-width: 0.4; }
+  .map-gate-open { stroke: hsl(43 85% 45%); }
+  .map-gate-open-inner { stroke: hsl(43 95% 72%); }
+  .map-gate-label-open { fill: hsl(43 80% 38%); letter-spacing: 0.4px; }
+  .map-gate-forming { stroke: hsl(222 12% 55%); stroke-dasharray: 2.4 2; }
+  .map-gate-lock { fill: hsl(222 12% 55%); stroke: hsl(222 12% 55%); }
+  .map-gate-label-forming { fill: hsl(222 10% 48%); letter-spacing: 0.4px; }
+  .map-gate-closed { fill: hsl(8 55% 34% / 0.5); stroke: hsl(8 68% 46%); }
+  .map-gate-closed-lock { fill: hsl(8 70% 52%); stroke: hsl(8 70% 52%); }
+  .map-gate-label-closed { fill: hsl(8 72% 48%); letter-spacing: 0.4px; }
+
+  /* Chapters Gate card — check-in badges + button (matches gold/navy language) */
+  .gate-badge-open {
+    background: hsl(43 70% 45% / 0.16);
+    color: hsl(43 80% 34%);
+    border: 1px solid hsl(43 70% 45% / 0.45);
+    letter-spacing: 0.4px;
+  }
+  .gate-badge-sealed {
+    background: hsl(8 60% 42% / 0.12);
+    color: hsl(8 70% 42%);
+    border: 1px solid hsl(8 60% 42% / 0.4);
+    letter-spacing: 0.4px;
+  }
+  .gate-checkin-btn {
+    border-color: hsl(43 70% 45% / 0.6);
+    color: hsl(43 80% 34%);
+    background: hsl(43 70% 45% / 0.06);
+  }
+  .gate-checkin-btn:hover:not(:disabled) {
+    background: hsl(43 70% 45% / 0.16);
+    border-color: hsl(43 75% 48% / 0.85);
+    color: hsl(43 80% 30%);
+  }
+  .gate-checkin-btn:disabled { opacity: 0.5; }
+
+  .map-zoom-btn {
+    background-color: hsl(222 12% 99%) !important;
+    color: hsl(222 40% 18%) !important;
+    border: 1px solid hsl(222 20% 80%) !important;
+  }
+
+  /* Dark mode overrides — deep ink ocean, glowing gold */
+  .dark .map-canvas {
+    background: radial-gradient(120% 100% at 50% 40%, hsl(222 50% 11%), hsl(222 60% 5%));
+    border-color: hsl(43 60% 38% / 0.45);
+    box-shadow:
+      0 20px 50px -12px hsl(222 60% 4% / 0.6),
+      inset 0 0 0 1px hsl(43 70% 50% / 0.28),
+      0 0 0 1px hsl(43 60% 35% / 0.25),
+      0 0 36px -8px hsl(43 80% 45% / 0.18);
+    transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.35s ease;
+  }
+  .dark .map-canvas:hover {
+    border-color: hsl(43 75% 50% / 0.6);
+    box-shadow:
+      0 24px 60px -12px hsl(222 60% 4% / 0.7),
+      inset 0 0 0 1px hsl(43 80% 56% / 0.4),
+      0 0 0 1px hsl(43 70% 45% / 0.4),
+      0 0 52px -6px hsl(43 90% 50% / 0.3);
+  }
+  .dark .map-ocean-mid { stop-color: hsl(222 55% 11%); }
+  .dark .map-ocean-edge { stop-color: hsl(222 65% 4%); }
+  .dark .map-land { fill: hsl(222 16% 26%); }
+  .dark .map-land:hover { fill: hsl(222 18% 34%); }
+  .dark .map-country-border { stroke: hsl(43 55% 55% / 0.55); }
+  .dark .map-country:hover {
+    fill: hsl(43 25% 32%);
+    stroke: hsl(43 90% 68%);
+    stroke-width: 1;
+    filter: drop-shadow(0 0 5px hsl(43 90% 55% / 0.95)) drop-shadow(0 0 10px hsl(43 90% 50% / 0.65));
+  }
+  .dark .map-graticule { stroke: hsl(43 30% 55% / 0.10); }
+  .dark .map-marker-halo { fill: hsl(43 85% 58% / 0.20); }
+  .dark .map-marker-core { fill: hsl(43 92% 56%); stroke: hsl(43 90% 74%); stroke-width: 0.8; }
+  .dark .map-marker-count { fill: hsl(222 60% 8%); }
+  .dark .map-pulse-ring { stroke: hsl(43 92% 58%); }
+  .dark .map-flag-pole { fill: hsl(30 20% 55%); stroke: hsl(30 25% 35%); }
+  .dark .map-chapter-flag { stroke: hsl(30 55% 45% / 0.7); }
+  .dark .map-gate-open { stroke: hsl(43 92% 58%); }
+  .dark .map-gate-open-inner { stroke: hsl(43 98% 80%); }
+  .dark .map-gate-label-open { fill: hsl(43 90% 62%); }
+  .dark .map-gate-forming { stroke: hsl(222 14% 60%); }
+  .dark .map-gate-lock { fill: hsl(222 14% 62%); stroke: hsl(222 14% 62%); }
+  .dark .map-gate-label-forming { fill: hsl(222 12% 60%); }
+  .dark .map-gate-closed { fill: hsl(8 60% 26% / 0.55); stroke: hsl(8 74% 56%); }
+  .dark .map-gate-closed-lock { fill: hsl(8 74% 60%); stroke: hsl(8 74% 60%); }
+  .dark .map-gate-label-closed { fill: hsl(8 80% 62%); }
+  .dark .gate-badge-open {
+    background: hsl(43 85% 55% / 0.16);
+    color: hsl(43 90% 66%);
+    border-color: hsl(43 85% 55% / 0.5);
+  }
+  .dark .gate-badge-sealed {
+    background: hsl(8 70% 50% / 0.14);
+    color: hsl(8 80% 66%);
+    border-color: hsl(8 70% 52% / 0.45);
+  }
+  .dark .gate-checkin-btn {
+    border-color: hsl(43 85% 55% / 0.6);
+    color: hsl(43 90% 68%);
+    background: hsl(43 85% 55% / 0.08);
+  }
+  .dark .gate-checkin-btn:hover:not(:disabled) {
+    background: hsl(43 85% 55% / 0.2);
+    border-color: hsl(43 90% 60% / 0.9);
+    color: hsl(43 95% 76%);
+  }
+  .dark .map-zoom-btn {
+    background-color: hsl(222 30% 16%) !important;
+    color: hsl(43 40% 75%) !important;
+    border: 1px solid hsl(222 25% 28%) !important;
+  }
+}
