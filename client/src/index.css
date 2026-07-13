@@ -361,3 +361,193 @@
     border: 1px solid hsl(222 25% 28%) !important;
   }
 }
+
+/* ===========================================================
+   ZACKERZ — Clubs : 3D immersive scene + premium tilt cards
+   =========================================================== */
+.clubs-scene {
+  position: relative;
+  isolation: isolate;
+  background-color: #05060a;
+  background-image:
+    radial-gradient(110% 80% at 18% -8%, rgba(232, 197, 106, 0.16), transparent 55%),
+    radial-gradient(90% 70% at 92% 4%, rgba(212, 168, 75, 0.12), transparent 60%),
+    radial-gradient(120% 90% at 50% 120%, rgba(232, 197, 106, 0.10), transparent 60%),
+    linear-gradient(180deg, #06070d 0%, #05060a 55%, #040407 100%);
+}
+.clubs-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23d9c08a' stroke-width='0.8' opacity='0.30'%3E%3Cpath d='M32 6 L38 26 L58 32 L38 38 L32 58 L26 38 L6 32 L26 26 Z'/%3E%3Ccircle cx='32' cy='32' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(120% 100% at 50% 30%, black, transparent 78%);
+          mask-image: radial-gradient(120% 100% at 50% 30%, black, transparent 78%);
+}
+.clubs-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+/* Drifting gold embers */
+.clubs-embers {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.clubs-ember {
+  position: absolute;
+  bottom: -10%;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 226, 150, 0.9), rgba(212, 168, 75, 0));
+  opacity: 0;
+  animation: clubs-ember-rise linear infinite;
+  will-change: transform, opacity;
+}
+@keyframes clubs-ember-rise {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  12% { opacity: 0.85; }
+  85% { opacity: 0.5; }
+  100% { transform: translateY(-112vh) scale(1.1); opacity: 0; }
+}
+
+/* 3D tilt stage */
+.clubs-stage { perspective: 1400px; perspective-origin: 50% 32%; }
+.clubs-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+@media (min-width: 640px) { .clubs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .clubs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.club-card-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+  border-radius: 1rem;
+  border: 1px solid rgba(90, 74, 50, 0.55);
+  background:
+    linear-gradient(180deg, rgba(20, 18, 14, 0.92), rgba(9, 10, 16, 0.95)),
+    radial-gradient(120% 100% at 50% 0%, rgba(232, 197, 106, 0.10), transparent 60%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 18px 40px -22px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(232, 197, 106, 0.05) inset;
+  will-change: transform;
+}
+.club-card-3d.is-interactive:hover {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 30px 60px -24px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(232, 197, 106, 0.18) inset,
+    0 0 46px -10px rgba(232, 197, 106, 0.30);
+  border-color: rgba(232, 197, 106, 0.55);
+}
+
+/* Animated gold gradient border frame */
+.club-card-3d .club-frame {
+  position: absolute;
+  inset: -1px;
+  border-radius: 1rem;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(from var(--frame-angle, 0deg),
+    rgba(232, 197, 106, 0.0) 0deg,
+    rgba(232, 197, 106, 0.55) 70deg,
+    rgba(255, 230, 150, 0.0) 150deg,
+    rgba(212, 168, 75, 0.45) 230deg,
+    rgba(232, 197, 106, 0.0) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  opacity: 0; transition: opacity 0.45s ease;
+  animation: clubs-frame-spin 8s linear infinite;
+}
+.club-card-3d.is-interactive:hover .club-frame { opacity: 1; }
+@property --frame-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes clubs-frame-spin { to { --frame-angle: 360deg; } }
+
+/* Moving sheen that tracks pointer */
+.club-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    220px 220px at var(--mx, 50%) var(--my, 30%),
+    rgba(255, 232, 160, 0.16), rgba(255, 232, 160, 0.04) 45%, transparent 70%);
+}
+.club-card-3d.is-interactive:hover .club-sheen { opacity: 1; }
+
+/* Inner depth layers */
+.club-layer { transform: translateZ(0); }
+.club-layer-1 { transform: translateZ(34px); }
+.club-layer-2 { transform: translateZ(18px); }
+.club-layer-3 { transform: translateZ(10px); }
+
+/* Club seal / emblem */
+.club-seal {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem; height: 3rem;
+  border-radius: 0.85rem;
+  transform-style: preserve-3d;
+  color: #1a1407;
+  background: linear-gradient(150deg, #f6e7b0, #e8c56a 45%, #b8862f);
+  box-shadow:
+    0 10px 22px -10px rgba(232, 197, 106, 0.6),
+    0 0 0 1px rgba(255, 240, 200, 0.25) inset,
+    0 -6px 14px rgba(120, 80, 20, 0.45) inset;
+}
+.club-seal::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.55), transparent 45%);
+  pointer-events: none;
+}
+
+/* Select open/focused → freeze the tilt so the dropdown stays stable */
+.club-card-3d.is-locked {
+  transform: rotateX(0deg) rotateY(0deg) translateZ(0) !important;
+  z-index: 30;
+}
+.club-card-3d.is-locked,
+.club-card-3d.is-locked:hover {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 30px 60px -24px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(232, 197, 106, 0.18) inset,
+    0 0 46px -10px rgba(232, 197, 106, 0.30);
+  border-color: rgba(232, 197, 106, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .club-card-3d { transition: box-shadow 0.3s ease, border-color 0.3s ease; }
+  .clubs-embers { display: none; }
+  .club-frame { animation: none !important; }
+}
+
+/* Touch devices: tilt is pointer-driven; keep the 3D via static depth + lift */
+@media (hover: none) {
+  .club-card-3d.is-interactive { transform: none; }
+  .club-card-3d .club-frame { opacity: 1; }
+}
