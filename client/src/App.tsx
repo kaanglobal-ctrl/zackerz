@@ -19,6 +19,7 @@ import Dashboard from "@/pages/dashboard";
 import Checkout from "@/pages/checkout";
 import Admin from "@/pages/admin";
 import Members from "@/pages/members";
+import UniversePage from "@/pages/universe";
 import MemberProfile from "@/pages/member-profile";
 import WorldMap from "@/pages/world-map";
 import Feed from "@/pages/feed";
@@ -55,6 +56,7 @@ function AppRouter() {
       <Route path="/admin" component={Admin} />
       <Route path="/members" component={Members} />
       <Route path="/members/:id" component={MemberProfile} />
+      <Route path="/universe" component={UniversePage} />
       <Route path="/network" component={WorldMap} />
       <Route path="/feed" component={Feed} />
       <Route path="/messages" component={MessagesPage} />

@@ -7,6 +7,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { useMessageDock } from "@/hooks/use-message-dock";
 import { Button } from "@/components/ui/button";
 import FlightDeckButton from "./flight-deck-button";
+import { cn } from "@/lib/utils";
 
 const PUBLIC_NAV = [
   { label: "Order", href: "/order" },
@@ -16,13 +17,69 @@ const PUBLIC_NAV = [
   { label: "Apply", href: "/apply" },
 ];
 
+// Member tab pills. "Clubs" maps to the members directory.
 const MEMBER_NAV = [
-  { label: "Feed", href: "/feed" },
-  { label: "Members", href: "/members" },
   { label: "Network", href: "/network" },
   { label: "Chapters", href: "/chapters" },
+  { label: "Clubs", href: "/members" },
   { label: "Events", href: "/events" },
 ];
+
+const UNIVERSE_HREF = "/universe";
+
+/**
+ * MemberTabPill — rounded uppercase pill in the Flight-Deck family.
+ * accent="blue" is reserved for the Universe tab (neon-blue active glow);
+ * other tabs use the gold accent. When the Universe tab is active it is the
+ * only pill shown (the nav collapses), per the founder's design.
+ */
+function MemberTabPill({
+  href,
+  label,
+  active,
+  accent = "gold",
+  onNavigate,
+  testId,
+}: {
+  href: string;
+  label: string;
+  active?: boolean;
+  accent?: "gold" | "blue";
+  onNavigate?: () => void;
+  testId?: string;
+}) {
+  const base =
+    "inline-flex items-center justify-center rounded-md border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition-all duration-200";
+  const activeCls =
+    accent === "blue"
+      ? "border-[#4aa3ff] text-[#eaf4ff] shadow-[0_0_14px_-2px_rgba(74,163,255,0.8),0_0_4px_rgba(74,163,255,0.5)]"
+      : "border-[#d4a84b] text-[#e8c56a] shadow-[0_0_14px_-2px_rgba(212,168,75,0.75),0_0_4px_rgba(212,168,75,0.45)]";
+  const idleCls =
+    accent === "blue"
+      ? "border-[#3a4a63]/70 text-[#cfe0f5]/85 hover:border-[#4aa3ff]/60 hover:text-[#cfe0f5]"
+      : "border-[#5a4a32]/70 text-[#e8e2d6]/85 hover:border-[#d4a84b]/55 hover:text-[#e8c56a]";
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      data-testid={testId}
+      aria-current={active ? "page" : undefined}
+      className={cn(base, active ? activeCls : idleCls)}
+      style={{
+        background:
+          active
+            ? accent === "blue"
+              ? "linear-gradient(180deg, rgba(74,163,255,0.12), transparent)"
+              : "linear-gradient(180deg, rgba(212,168,75,0.10), transparent)"
+            : accent === "blue"
+              ? "linear-gradient(180deg, rgba(74,163,255,0.04), transparent)"
+              : "linear-gradient(180deg, rgba(212,168,75,0.03), transparent)",
+      }}
+    >
+      {label}
+    </Link>
+  );
+}
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -30,28 +87,72 @@ export default function Navbar() {
   const { isAuthenticated, user, logout } = useAuth();
   const { theme, toggle } = useTheme();
   const { isOpen, toggleDock } = useMessageDock();
-  const nav = isAuthenticated ? MEMBER_NAV : PUBLIC_NAV;
+  const onUniverse = location === UNIVERSE_HREF;
+  const isMembersArea =
+    location === "/members" || location.startsWith("/members/");
+
+  // Member pills. On the Universe route the nav collapses to just the
+  // (blue, active) Universe pill — the other tabs reappear on any other route.
+  const renderMemberPills = (onNavigate?: () => void) =>
+    onUniverse ? (
+      <MemberTabPill
+        href={UNIVERSE_HREF}
+        label="Universe"
+        active
+        accent="blue"
+        onNavigate={onNavigate}
+        testId="nav-universe"
+      />
+    ) : (
+      <>
+        <MemberTabPill
+          href={UNIVERSE_HREF}
+          label="Universe"
+          active={false}
+          accent="blue"
+          onNavigate={onNavigate}
+          testId="nav-universe"
+        />
+        {MEMBER_NAV.map((item) => {
+          const active =
+            item.href === "/members" ? isMembersArea : location === item.href;
+          return (
+            <MemberTabPill
+              key={item.href}
+              href={item.href}
+              label={item.label}
+              active={active}
+              accent="gold"
+              onNavigate={onNavigate}
+              testId={`nav-${item.label.toLowerCase()}`}
+            />
+          );
+        })}
+      </>
+    );
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Logo size={34} />
 
-        <nav className="hidden items-center gap-1 md:flex">
-          {nav.map((item) => {
-            const active = location === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`rounded-md px-3 py-2 text-sm transition-colors hover:text-primary ${
-                  active ? "text-primary" : "text-foreground/70"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+        <nav className="hidden items-center gap-2 md:flex">
+          {isAuthenticated
+            ? renderMemberPills()
+            : PUBLIC_NAV.map((item) => {
+                const active = location === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`rounded-md px-3 py-2 text-sm transition-colors hover:text-primary ${
+                      active ? "text-primary" : "text-foreground/70"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
@@ -119,17 +220,19 @@ export default function Navbar() {
 
       {open && (
         <div className="border-t border-border bg-background md:hidden">
-          <nav className="mx-auto flex max-w-6xl flex-col px-4 py-3">
-            {nav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-3 text-sm text-foreground/80 hover:bg-accent"
-              >
-                {item.label}
-              </Link>
-            ))}
+          <nav className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3">
+            {isAuthenticated
+              ? renderMemberPills(() => setOpen(false))
+              : PUBLIC_NAV.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    className="rounded-md px-3 py-3 text-sm text-foreground/80 hover:bg-accent"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
             <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
               <button
                 onClick={() => toggle()}
