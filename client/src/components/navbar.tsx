@@ -136,7 +136,15 @@ export default function Navbar() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Logo size={34} />
 
-        <nav className="hidden items-center gap-2 md:flex">
+        <nav
+          className={cn(
+            "hidden items-center gap-2 md:flex",
+            // On the Universe route the nav collapses to a single (blue, active)
+            // Universe pill. Anchor it to the left, just after the logo, instead
+            // of letting justify-between float it toward the center.
+            onUniverse && "ml-4 sm:ml-6 mr-auto"
+          )}
+        >
           {isAuthenticated
             ? renderMemberPills()
             : PUBLIC_NAV.map((item) => {
