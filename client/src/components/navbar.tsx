@@ -21,7 +21,7 @@ const PUBLIC_NAV = [
 const MEMBER_NAV = [
   { label: "Network", href: "/network" },
   { label: "Chapters", href: "/chapters" },
-  { label: "Clubs", href: "/members" },
+  { label: "Clubs", href: "/clubs" },
   { label: "Events", href: "/events" },
 ];
 
@@ -88,8 +88,6 @@ export default function Navbar() {
   const { theme, toggle } = useTheme();
   const { isOpen, toggleDock } = useMessageDock();
   const onUniverse = location === UNIVERSE_HREF;
-  const isMembersArea =
-    location === "/members" || location.startsWith("/members/");
 
   // Member pills. On the Universe route the nav collapses to just the
   // (blue, active) Universe pill — the other tabs reappear on any other route.
@@ -114,8 +112,7 @@ export default function Navbar() {
           testId="nav-universe"
         />
         {MEMBER_NAV.map((item) => {
-          const active =
-            item.href === "/members" ? isMembersArea : location === item.href;
+          const active = location === item.href;
           return (
             <MemberTabPill
               key={item.href}
