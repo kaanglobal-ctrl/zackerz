@@ -573,7 +573,9 @@
   pointer-events: all;
 }
 .curtain-intro--rising {
-  transform: translate3d(0, -105%, 0);
+  /* Roll up but stop short, leaving a decorative strip at the top of the
+     viewport (tunable via --curtain-remainder). */
+  transform: translate3d(0, calc(-100% + var(--curtain-remainder, 6rem)), 0);
   pointer-events: none;
 }
 .curtain-intro__inner {

@@ -24,6 +24,8 @@ export default function CurtainIntro({
 }: CurtainIntroProps) {
   const [phase, setPhase] = useState<Phase>("hold");
 
+  const risen = phase === "rising" || phase === "done";
+
   useEffect(() => {
     const reduced =
       typeof window !== "undefined" &&
@@ -43,12 +45,10 @@ export default function CurtainIntro({
     };
   }, [delayMs, durationMs]);
 
-  if (phase === "done") return null;
-
   return (
     <div
       aria-hidden="true"
-      className={`curtain-intro${phase === "rising" ? " curtain-intro--rising" : ""}`}
+      className={`curtain-intro${risen ? " curtain-intro--rising" : ""}`}
       style={{ transitionDuration: `${durationMs}ms` }}
     >
       <div className="curtain-intro__inner">
