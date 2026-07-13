@@ -109,7 +109,7 @@ export default function Navbar() {
           href={UNIVERSE_HREF}
           label="Universe"
           active={false}
-          accent="blue"
+          accent="gold"
           onNavigate={onNavigate}
           testId="nav-universe"
         />
