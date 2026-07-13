@@ -142,7 +142,7 @@ function ClubCard({
 
         {/* Depth layer 2 — title + blurb */}
         <div className="club-layer-2">
-          <h2 className="font-display text-xl tracking-[0.06em] text-[#e8c56a] sm:text-2xl">
+          <h2 className="font-display text-xl tracking-[0.06em] text-[#e8e2d6] sm:text-2xl">
             {club.name}
           </h2>
           <p className="mt-1.5 text-sm leading-relaxed text-[#e8e2d6]/70">
@@ -154,7 +154,7 @@ function ClubCard({
               {club.subItems.map((sub) => (
                 <li
                   key={sub}
-                  className="inline-flex items-center rounded-md border border-[#d4a84b]/50 bg-[#d4a84b]/5 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e8c56a]/90"
+                  className="inline-flex items-center rounded-md border border-[#5a4a32]/60 bg-[#5a4a32]/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e8e2d6]/70"
                 >
                   {sub}
                 </li>
@@ -165,13 +165,13 @@ function ClubCard({
 
         {/* Depth layer 3 — leader (stable, no heavy translateZ) */}
         <div className="club-layer-3 mt-5 border-t border-[#5a4a32]/40 pt-4">
-          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#d4a84b]">
+          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e8e2d6]/55">
             <Crown size={13} /> Club Leader
           </div>
           {leader ? (
             <div className="mb-3 flex items-center gap-2">
-              <Avatar className="h-7 w-7 ring-1 ring-[#d4a84b]/40">
-                <AvatarFallback className="bg-[#d4a84b]/15 text-[11px] text-[#e8c56a]">
+              <Avatar className="h-7 w-7 ring-1 ring-[#5a4a32]/60">
+                <AvatarFallback className="bg-[#5a4a32]/25 text-[11px] text-[#e8e2d6]">
                   {memberName(leader).slice(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
@@ -189,7 +189,7 @@ function ClubCard({
             onOpenChange={(open) => setLocked(open)}
           >
             <SelectTrigger
-              className="relative h-8 border-[#5a4a32]/60 bg-transparent text-xs text-[#e8e2d6] hover:border-[#d4a84b]/60"
+              className="relative h-8 border-[#5a4a32]/60 bg-transparent text-xs text-[#e8e2d6] hover:border-[#5a4a32]/90"
               data-testid={`club-leader-select-${club.id}`}
               onFocus={() => setLocked(true)}
               onBlur={() => setLocked(false)}
@@ -219,7 +219,7 @@ export default function ClubsPage() {
   const { isAuthenticated, isLoading } = useAuth();
   const { data } = useQuery<{ members: Member[] }>({ queryKey: ["/api/members"] });
   const [clubs, setClubs] = useState<Club[]>(INITIAL_CLUBS);
-  const embers = useEmbers();
+  const embers = useEmbers(8);
 
   if (isLoading) {
     return (
@@ -260,7 +260,7 @@ export default function ClubsPage() {
       <main className="relative z-10 flex-1">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <div className="mb-10 sm:mb-12">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a84b]/40 bg-[#d4a84b]/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#e8c56a]/90">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#5a4a32]/60 bg-[#5a4a32]/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#e8e2d6]/75">
               ZACKERZ · Inner Circles
             </span>
             <h1 className="mt-4 font-display text-4xl text-[#e8c56a] drop-shadow-[0_2px_24px_rgba(232,197,106,0.25)] sm:text-6xl">

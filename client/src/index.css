@@ -370,9 +370,9 @@
   isolation: isolate;
   background-color: #05060a;
   background-image:
-    radial-gradient(110% 80% at 18% -8%, rgba(232, 197, 106, 0.16), transparent 55%),
-    radial-gradient(90% 70% at 92% 4%, rgba(212, 168, 75, 0.12), transparent 60%),
-    radial-gradient(120% 90% at 50% 120%, rgba(232, 197, 106, 0.10), transparent 60%),
+    radial-gradient(110% 80% at 18% -8%, rgba(232, 197, 106, 0.06), transparent 55%),
+    radial-gradient(90% 70% at 92% 4%, rgba(138, 122, 82, 0.06), transparent 60%),
+    radial-gradient(120% 90% at 50% 120%, rgba(90, 74, 50, 0.08), transparent 60%),
     linear-gradient(180deg, #06070d 0%, #05060a 55%, #040407 100%);
 }
 .clubs-scene::before {
@@ -381,8 +381,8 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.5;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23d9c08a' stroke-width='0.8' opacity='0.30'%3E%3Cpath d='M32 6 L38 26 L58 32 L38 38 L32 58 L26 38 L6 32 L26 26 Z'/%3E%3Ccircle cx='32' cy='32' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  opacity: 0.28;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%238a7a52' stroke-width='0.8' opacity='0.30'%3E%3Cpath d='M32 6 L38 26 L58 32 L38 38 L32 58 L26 38 L6 32 L26 26 Z'/%3E%3Ccircle cx='32' cy='32' r='3'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 64px 64px;
   -webkit-mask-image: radial-gradient(120% 100% at 50% 30%, black, transparent 78%);
           mask-image: radial-gradient(120% 100% at 50% 30%, black, transparent 78%);
@@ -410,15 +410,15 @@
   width: 3px;
   height: 3px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(255, 226, 150, 0.9), rgba(212, 168, 75, 0));
+  background: radial-gradient(circle, rgba(226, 208, 160, 0.6), rgba(138, 122, 82, 0));
   opacity: 0;
   animation: clubs-ember-rise linear infinite;
   will-change: transform, opacity;
 }
 @keyframes clubs-ember-rise {
   0% { transform: translateY(0) scale(0.6); opacity: 0; }
-  12% { opacity: 0.85; }
-  85% { opacity: 0.5; }
+  12% { opacity: 0.5; }
+  85% { opacity: 0.3; }
   100% { transform: translateY(-112vh) scale(1.1); opacity: 0; }
 }
 
@@ -441,20 +441,20 @@
   border: 1px solid rgba(90, 74, 50, 0.55);
   background:
     linear-gradient(180deg, rgba(20, 18, 14, 0.92), rgba(9, 10, 16, 0.95)),
-    radial-gradient(120% 100% at 50% 0%, rgba(232, 197, 106, 0.10), transparent 60%);
+    radial-gradient(120% 100% at 50% 0%, rgba(138, 122, 82, 0.08), transparent 60%);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.04) inset,
     0 18px 40px -22px rgba(0, 0, 0, 0.9),
-    0 0 0 1px rgba(232, 197, 106, 0.05) inset;
+    0 0 0 1px rgba(232, 197, 106, 0.03) inset;
   will-change: transform;
 }
 .club-card-3d.is-interactive:hover {
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.06) inset,
     0 30px 60px -24px rgba(0, 0, 0, 0.95),
-    0 0 0 1px rgba(232, 197, 106, 0.18) inset,
-    0 0 46px -10px rgba(232, 197, 106, 0.30);
-  border-color: rgba(232, 197, 106, 0.55);
+    0 0 0 1px rgba(138, 122, 82, 0.16) inset,
+    0 0 40px -14px rgba(138, 122, 82, 0.22);
+  border-color: rgba(138, 122, 82, 0.45);
 }
 
 /* Animated gold gradient border frame */
@@ -465,11 +465,11 @@
   padding: 1px;
   pointer-events: none;
   background: conic-gradient(from var(--frame-angle, 0deg),
-    rgba(232, 197, 106, 0.0) 0deg,
-    rgba(232, 197, 106, 0.55) 70deg,
-    rgba(255, 230, 150, 0.0) 150deg,
-    rgba(212, 168, 75, 0.45) 230deg,
-    rgba(232, 197, 106, 0.0) 360deg);
+    rgba(138, 122, 82, 0.0) 0deg,
+    rgba(138, 122, 82, 0.32) 70deg,
+    rgba(226, 208, 160, 0.0) 150deg,
+    rgba(90, 74, 50, 0.28) 230deg,
+    rgba(138, 122, 82, 0.0) 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
           mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -491,7 +491,7 @@
   transition: opacity 0.35s ease;
   background: radial-gradient(
     220px 220px at var(--mx, 50%) var(--my, 30%),
-    rgba(255, 232, 160, 0.16), rgba(255, 232, 160, 0.04) 45%, transparent 70%);
+    rgba(226, 208, 160, 0.10), rgba(226, 208, 160, 0.03) 45%, transparent 70%);
 }
 .club-card-3d.is-interactive:hover .club-sheen { opacity: 1; }
 
@@ -510,12 +510,12 @@
   width: 3rem; height: 3rem;
   border-radius: 0.85rem;
   transform-style: preserve-3d;
-  color: #1a1407;
-  background: linear-gradient(150deg, #f6e7b0, #e8c56a 45%, #b8862f);
+  color: #e8e2d6;
+  background: linear-gradient(150deg, #4a4030, #35301f 45%, #22201a);
   box-shadow:
-    0 10px 22px -10px rgba(232, 197, 106, 0.6),
-    0 0 0 1px rgba(255, 240, 200, 0.25) inset,
-    0 -6px 14px rgba(120, 80, 20, 0.45) inset;
+    0 10px 22px -12px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(138, 122, 82, 0.30) inset,
+    0 -6px 14px rgba(20, 16, 10, 0.5) inset;
 }
 .club-seal::after {
   content: "";
@@ -535,9 +535,9 @@
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.06) inset,
     0 30px 60px -24px rgba(0, 0, 0, 0.95),
-    0 0 0 1px rgba(232, 197, 106, 0.18) inset,
-    0 0 46px -10px rgba(232, 197, 106, 0.30);
-  border-color: rgba(232, 197, 106, 0.55);
+    0 0 0 1px rgba(138, 122, 82, 0.16) inset,
+    0 0 40px -14px rgba(138, 122, 82, 0.22);
+  border-color: rgba(138, 122, 82, 0.45);
 }
 
 @media (prefers-reduced-motion: reduce) {
