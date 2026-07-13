@@ -255,11 +255,52 @@ export async function registerRoutes(
     } catch (e) { next(e); }
   });
 
+  // Chapters this user may host events for (King or Gatekeeper). Powers the
+  // "Put up a free event" form on the Events page. Defined before the :id
+  // route so it isn't captured as an event id.
+  app.get("/api/events/host-permissions", requireAuth, async (req, res, next) => {
+    try {
+      const chapters = await storage.getHostChapters(req.user!.id);
+      res.json({ canHostEvents: chapters.length > 0, chapters });
+    } catch (e) { next(e); }
+  });
+
   app.get("/api/events/:id", async (req, res, next) => {
     try {
       const event = await storage.getEvent(parseInt(String(req.params.id), 10));
       if (!event) return res.status(404).json({ message: "Event not found" });
       res.json({ event, rsvps: await storage.listRsvpsForEvent(event.id) });
+    } catch (e) { next(e); }
+  });
+
+  // Create a (free) event. Only Kings and Gatekeepers, and only for a chapter
+  // they lead. No pricing for now — events are free.
+  app.post("/api/events", requireAuth, async (req, res, next) => {
+    try {
+      const hostChapters = await storage.getHostChapters(req.user!.id);
+      if (!hostChapters.length) {
+        return res.status(403).json({ message: "Only Kings and Gatekeepers can put up events" });
+      }
+      const { title, description, date, location, chapterId, type, capacity } = req.body ?? {};
+      if (!title || !description || !date || !location) {
+        return res.status(400).json({ message: "Title, description, date and location are required" });
+      }
+      const chosen = chapterId != null && chapterId !== ""
+        ? hostChapters.find((c) => c.id === Number(chapterId))
+        : hostChapters[0];
+      if (!chosen) {
+        return res.status(403).json({ message: "You can only put up events for your own chapter" });
+      }
+      const event = await storage.createEvent(req.user!.id, {
+        title: String(title),
+        description: String(description),
+        date: String(date),
+        location: String(location),
+        chapterId: chosen.id,
+        type: type ? String(type) : "meeting",
+        capacity: capacity ? Number(capacity) : 20,
+      });
+      res.status(201).json({ event });
     } catch (e) { next(e); }
   });
 

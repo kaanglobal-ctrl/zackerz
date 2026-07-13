@@ -223,6 +223,9 @@ export interface IStorage {
   // events
   listEvents(): Promise<Event[]>;
   getEvent(id: number): Promise<Event | undefined>;
+  createEvent(userId: number, data: { title: string; description: string; date: string; location: string; chapterId: number | null; type: string; capacity: number }): Promise<Event>;
+  // chapters a user may host events for (King or Gatekeeper)
+  getHostChapters(userId: number): Promise<{ id: number; city: string; country: string; role: "king" | "gatekeeper" }[]>;
   // rsvps
   listRsvpsForUser(userId: number): Promise<Rsvp[]>;
   listRsvpsForEvent(eventId: number): Promise<Rsvp[]>;
@@ -490,6 +493,50 @@ export class DatabaseStorage implements IStorage {
   async getEvent(id: number) {
     const res = await supabase.from('events').select('*').eq('id', id).maybeSingle();
     return res.data ? mapEvent(res.data) : undefined;
+  }
+  async createEvent(_userId: number, data: { title: string; description: string; date: string; location: string; chapterId: number | null; type: string; capacity: number }) {
+    const res = await supabase.from('events').insert({
+      title: data.title,
+      description: data.description,
+      date: data.date,
+      location: data.location,
+      chapter_id: data.chapterId,
+      type: data.type,
+      capacity: data.capacity,
+    }).select('*').single();
+    return mapEvent(unwrap(res));
+  }
+  // Chapters a user may host events for: as King (chapters.king_user_id) or as
+  // Gatekeeper (gate_gatekeepers -> chapter_gates -> chapters, active gates only).
+  async getHostChapters(userId: number) {
+    const kingRes = await supabase.from('chapters')
+      .select('id,city,country').eq('king_user_id', userId);
+    if (kingRes.error) throw new Error(kingRes.error.message);
+    const kingChapters = (kingRes.data as any[]) ?? [];
+
+    const gkRes = await supabase.from('gate_gatekeepers')
+      .select('gate_id').eq('user_id', userId);
+    if (gkRes.error) throw new Error(gkRes.error.message);
+    const gateIds = ((gkRes.data as any[]) ?? []).map((g) => g.gate_id);
+
+    let gkChapters: any[] = [];
+    if (gateIds.length) {
+      const gatesRes = await supabase.from('chapter_gates')
+        .select('id,chapter_id,active').in('id', gateIds).eq('active', true);
+      if (gatesRes.error) throw new Error(gatesRes.error.message);
+      const chapterIds = [...new Set(((gatesRes.data as any[]) ?? []).map((g) => g.chapter_id))];
+      if (chapterIds.length) {
+        const chRes = await supabase.from('chapters')
+          .select('id,city,country').in('id', chapterIds);
+        if (chRes.error) throw new Error(chRes.error.message);
+        gkChapters = (chRes.data as any[]) ?? [];
+      }
+    }
+
+    const out: { id: number; city: string; country: string; role: "king" | "gatekeeper" }[] = [];
+    for (const c of kingChapters) out.push({ id: c.id, city: c.city, country: c.country, role: "king" });
+    for (const c of gkChapters) if (!out.some((x) => x.id === c.id)) out.push({ id: c.id, city: c.city, country: c.country, role: "gatekeeper" });
+    return out;
   }
 
   // ---------- RSVPs ----------
