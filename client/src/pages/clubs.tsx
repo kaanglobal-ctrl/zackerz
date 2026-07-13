@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Redirect } from "wouter";
 import Navbar from "@/components/navbar";
+import CurtainIntro from "@/components/curtain-intro";
 import Footer from "@/components/footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -62,6 +63,7 @@ export default function ClubsPage() {
 
   return (
     <div className="flex min-h-[100svh] flex-col bg-[#05060a] text-[#e8e2d6]">
+      <CurtainIntro label="Clubs" />
       <Navbar />
       <main className="flex-1">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">

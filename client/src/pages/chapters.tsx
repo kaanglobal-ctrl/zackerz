@@ -1,4 +1,5 @@
 import PublicLayout from "@/components/public-layout";
+import CurtainIntro from "@/components/curtain-intro";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -67,6 +68,7 @@ export default function Chapters() {
 
   return (
     <PublicLayout>
+      <CurtainIntro label="Chapters" />
       <section className="border-b border-border paper-grain">
         <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
           <p className="mb-4 text-xs font-medium uppercase tracking-[0.3em] text-primary">Chapters</p>

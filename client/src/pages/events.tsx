@@ -1,4 +1,5 @@
 import PublicLayout from "@/components/public-layout";
+import CurtainIntro from "@/components/curtain-intro";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Calendar, MapPin, Compass, Users as UsersIcon, Plus } from "lucide-react";
@@ -157,6 +158,7 @@ export default function Events() {
 
   return (
     <PublicLayout>
+      <CurtainIntro label="Events" />
       <section className="border-b border-border paper-grain">
         <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
           <p className="mb-4 text-xs font-medium uppercase tracking-[0.3em] text-primary">Events</p>
