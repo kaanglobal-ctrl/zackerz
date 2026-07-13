@@ -38,11 +38,12 @@ export default function FlightDeckButton({
     >
       {/* Split-Icon */}
       <span
-        className="relative block h-4 w-4 overflow-hidden rounded-full"
-        style={{
-          border: "1px solid hsl(var(--primary))",
-          boxShadow: "0 0 6px hsl(var(--primary)/0.55)",
-        }}
+        className={cn(
+          "relative block h-4 w-4 overflow-hidden rounded-full border border-primary/70 transition-shadow duration-200",
+          active
+            ? "shadow-[0_0_6px_hsl(var(--primary)/0.55)]"
+            : "shadow-none group-hover:shadow-[0_0_6px_hsl(var(--primary)/0.55)]"
+        )}
       >
         <span
           className="absolute inset-x-0 top-0 bottom-1/2"
