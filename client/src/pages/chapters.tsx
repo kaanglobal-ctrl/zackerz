@@ -1,5 +1,5 @@
 import PublicLayout from "@/components/public-layout";
-import CurtainIntro from "@/components/curtain-intro";
+import HeroCurtain from "@/components/hero-curtain";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -68,15 +68,16 @@ export default function Chapters() {
 
   return (
     <PublicLayout>
-      <CurtainIntro label="Chapters" />
-      <section className="border-b border-border paper-grain">
-        <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
-          <p className="mb-4 text-xs font-medium uppercase tracking-[0.3em] text-primary">Chapters</p>
-          <h1 className="font-display text-5xl leading-tight text-balance sm:text-6xl">
-            The power of a global network, concentrated locally.
-          </h1>
-        </div>
-      </section>
+      <HeroCurtain>
+        <section className="border-b border-border paper-grain">
+          <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
+            <p className="mb-4 text-xs font-medium uppercase tracking-[0.3em] text-primary">Chapters</p>
+            <h1 className="font-display text-5xl leading-tight text-balance sm:text-6xl">
+              The power of a global network, concentrated locally.
+            </h1>
+          </div>
+        </section>
+      </HeroCurtain>
 
       <section>
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
