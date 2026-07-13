@@ -13,6 +13,7 @@ import { Link } from "wouter";
 import { useState } from "react";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
+import MeritPanel from "@/components/merit-panel";
 
 type Membership = { id: number; tier: "prospect" | "mindset" | "executive" | "og"; status: string; expiresAt: string };
 type Application = { id: number; status: "pending" | "approved" | "rejected" };
@@ -222,6 +223,11 @@ export default function Dashboard() {
                 )}
               </CardContent>
             </Card>
+          </div>
+
+          {/* Merit system */}
+          <div className="mt-8">
+            <MeritPanel />
           </div>
         </div>
       </main>

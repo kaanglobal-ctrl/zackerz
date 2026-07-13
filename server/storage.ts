@@ -5,6 +5,10 @@ import {
   type Post, type InsertPost, type Comment, type InsertComment,
   type InsertMessage, type Message,
 } from '../shared/schema';
+import {
+  MERITS, meritByKey, rankForPoints, nextRank,
+  type MeritAward, type MeritSummary, type MeritRoute,
+} from '../shared/merits';
 import { supabase } from './supabase';
 import { scryptSync, randomBytes, timingSafeEqual } from 'node:crypto';
 
@@ -100,6 +104,21 @@ function mapEvent(r: any): Event {
     chapterId: r.chapter_id ?? null,
     type: r.type,
     capacity: r.capacity,
+  };
+}
+
+function mapMeritAward(r: any): MeritAward {
+  return {
+    id: r.id,
+    userId: r.user_id,
+    meritKey: r.merit_key,
+    route: r.route,
+    points: r.points,
+    sourceType: r.source_type,
+    sourceId: r.source_id ?? null,
+    awardedByUserId: r.awarded_by_user_id ?? null,
+    note: r.note ?? null,
+    createdAt: r.created_at,
   };
 }
 
@@ -226,6 +245,15 @@ export interface IStorage {
   createEvent(userId: number, data: { title: string; description: string; date: string; location: string; chapterId: number | null; type: string; capacity: number }): Promise<Event>;
   // chapters a user may host events for (King or Gatekeeper)
   getHostChapters(userId: number): Promise<{ id: number; city: string; country: string; role: "king" | "gatekeeper" }[]>;
+  // merits (append-only ledger; totals/ranks computed from it)
+  listMeritAwards(userId: number): Promise<MeritAward[]>;
+  getMeritSummary(userId: number): Promise<MeritSummary>;
+  ensureMerit(userId: number, meritKey: string, opts?: { sourceId?: string | number; awardedByUserId?: number; note?: string }): Promise<void>;
+  awardMerit(adminId: number, userId: number, meritKey: string, opts: { points?: number; note?: string; route?: MeritRoute }): Promise<MeritAward>;
+  removeMeritAward(awardId: number): Promise<void>;
+  countPostsByUser(userId: number): Promise<number>;
+  countCommentsByUser(userId: number): Promise<number>;
+  countCheckinsByUser(userId: number): Promise<number>;
   // rsvps
   listRsvpsForUser(userId: number): Promise<Rsvp[]>;
   listRsvpsForEvent(eventId: number): Promise<Rsvp[]>;
@@ -524,7 +552,7 @@ export class DatabaseStorage implements IStorage {
       const gatesRes = await supabase.from('chapter_gates')
         .select('id,chapter_id,active').in('id', gateIds).eq('active', true);
       if (gatesRes.error) throw new Error(gatesRes.error.message);
-      const chapterIds = [...new Set(((gatesRes.data as any[]) ?? []).map((g) => g.chapter_id))];
+      const chapterIds = ((gatesRes.data as any[]) ?? []).map((g) => g.chapter_id).filter((v, i, a) => a.indexOf(v) === i);
       if (chapterIds.length) {
         const chRes = await supabase.from('chapters')
           .select('id,city,country').in('id', chapterIds);
@@ -537,6 +565,92 @@ export class DatabaseStorage implements IStorage {
     for (const c of kingChapters) out.push({ id: c.id, city: c.city, country: c.country, role: "king" });
     for (const c of gkChapters) if (!out.some((x) => x.id === c.id)) out.push({ id: c.id, city: c.city, country: c.country, role: "gatekeeper" });
     return out;
+  }
+
+  // ---------- Merits (ledger) ----------
+  async listMeritAwards(userId: number) {
+    const res = await supabase.from('merit_awards')
+      .select('*').eq('user_id', userId)
+      .order('created_at', { ascending: false });
+    if (res.error) throw new Error(res.error.message);
+    return ((res.data as any[]) ?? []).map(mapMeritAward);
+  }
+
+  async getMeritSummary(userId: number): Promise<MeritSummary> {
+    const awards = await this.listMeritAwards(userId);
+    const total = awards.reduce((s, a) => s + a.points, 0);
+    const virtual = awards.filter((a) => a.route === "virtual").reduce((s, a) => s + a.points, 0);
+    const real = awards.filter((a) => a.route === "real").reduce((s, a) => s + a.points, 0);
+    return { total, virtual, real, rank: rankForPoints(total), nextRank: nextRank(total), awards };
+  }
+
+  // Idempotent award: inserts only if dedupe_key is new. Used by auto-award
+  // hooks (a duplicate insert hits the unique index and is silently ignored).
+  async ensureMerit(userId: number, meritKey: string, opts: { sourceId?: string | number; awardedByUserId?: number; note?: string } = {}) {
+    const def = meritByKey(meritKey);
+    if (!def) throw new Error(`Unknown merit: ${meritKey}`);
+    const dedupeKey = def.dedupe
+      ? def.dedupe.replace("{userId}", String(userId)).replace("{sourceId}", String(opts.sourceId ?? ""))
+      : `manual:${userId}:${meritKey}:${Date.now()}:${Math.random().toString(36).slice(2)}`;
+    const res = await supabase.from('merit_awards').insert({
+      user_id: userId,
+      merit_key: def.key,
+      route: def.route,
+      points: def.points,
+      source_type: def.sourceType,
+      source_id: opts.sourceId != null ? String(opts.sourceId) : null,
+      dedupe_key: dedupeKey,
+      awarded_by_user_id: opts.awardedByUserId ?? null,
+      note: opts.note ?? null,
+    });
+    if (res.error) {
+      // 23505 = unique_violation -> already awarded; expected for idempotent calls.
+      if (res.error.code !== '23505') throw new Error(res.error.message);
+    }
+  }
+
+  // Manual admin grant. Always inserts with a fresh dedupe_key so an admin can
+  // grant the same merit more than once (e.g. a service bonus).
+  async awardMerit(adminId: number, userId: number, meritKey: string, opts: { points?: number; note?: string; route?: MeritRoute }): Promise<MeritAward> {
+    const def = meritByKey(meritKey);
+    const route: MeritRoute = opts.route ?? def?.route ?? "virtual";
+    const points = opts.points ?? def?.points ?? 0;
+    const dedupeKey = `admin:${userId}:${meritKey}:${Date.now()}:${Math.random().toString(36).slice(2)}`;
+    const res = await supabase.from('merit_awards').insert({
+      user_id: userId,
+      merit_key: meritKey,
+      route,
+      points,
+      source_type: "admin",
+      source_id: String(adminId),
+      dedupe_key: dedupeKey,
+      awarded_by_user_id: adminId,
+      note: opts.note ?? null,
+    }).select('*').single();
+    return mapMeritAward(unwrap(res));
+  }
+
+  async removeMeritAward(awardId: number) {
+    const res = await supabase.from('merit_awards').delete().eq('id', awardId);
+    if (res.error) throw new Error(res.error.message);
+  }
+
+  async countPostsByUser(userId: number) {
+    const res = await supabase.from('posts').select('*', { count: 'exact', head: true }).eq('user_id', userId);
+    if (res.error) throw new Error(res.error.message);
+    return res.count ?? 0;
+  }
+
+  async countCommentsByUser(userId: number) {
+    const res = await supabase.from('comments').select('*', { count: 'exact', head: true }).eq('user_id', userId);
+    if (res.error) throw new Error(res.error.message);
+    return res.count ?? 0;
+  }
+
+  async countCheckinsByUser(userId: number) {
+    const res = await supabase.from('chapter_checkins').select('*', { count: 'exact', head: true }).eq('user_id', userId);
+    if (res.error) throw new Error(res.error.message);
+    return res.count ?? 0;
   }
 
   // ---------- RSVPs ----------

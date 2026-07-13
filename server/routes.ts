@@ -134,6 +134,11 @@ export async function registerRoutes(
     try {
       const parsed = profileUpdateSchema.parse(req.body);
       const updated = await storage.updateUserProfile(req.user!.id, parsed);
+      // Virtual-route merit: complete profile (city, country, field, bio).
+      if (updated && updated.city && updated.country && updated.field && updated.bio) {
+        try { await storage.ensureMerit(req.user!.id, "profile_complete"); }
+        catch (e) { console.error("merit profile_complete:", e); }
+      }
       res.json({ user: updated ? sanitize(updated) : null });
     } catch (e) { next(e); }
   });
@@ -241,6 +246,13 @@ export async function registerRoutes(
       if (existing) return res.status(409).json({ message: "Already checked in today" });
 
       const { checkedInAt } = await storage.createCheckin(chapterId, gate.id, req.user!.id);
+      // Real-route merits: first check-in + milestone check-ins (idempotent).
+      try {
+        await storage.ensureMerit(req.user!.id, "first_checkin");
+        const n = await storage.countCheckinsByUser(req.user!.id);
+        if (n >= 5) await storage.ensureMerit(req.user!.id, "checkin_5");
+        if (n >= 25) await storage.ensureMerit(req.user!.id, "checkin_25");
+      } catch (e) { console.error("merit checkin:", e); }
       res.status(201).json({ ok: true, checkedInAt });
     } catch (e) { next(e); }
   }
@@ -300,7 +312,57 @@ export async function registerRoutes(
         type: type ? String(type) : "meeting",
         capacity: capacity ? Number(capacity) : 20,
       });
+      // Real-route merit: hosting an event (idempotent per event).
+      try { await storage.ensureMerit(req.user!.id, "event_hosted", { sourceId: event.id }); }
+      catch (e) { console.error("merit event_hosted:", e); }
       res.status(201).json({ event });
+    } catch (e) { next(e); }
+  });
+
+  // ---------- Merits ----------
+  // The member's own full merit summary (Flight Deck).
+  app.get("/api/merits/me", requireAuth, async (req, res, next) => {
+    try {
+      res.json(await storage.getMeritSummary(req.user!.id));
+    } catch (e) { next(e); }
+  });
+
+  // Public merit surface for a member profile: totals, rank and earned merit
+  // keys only — no notes, sources or admin attribution.
+  app.get("/api/members/:id/merits", requireAuth, async (req, res, next) => {
+    try {
+      const id = parseInt(String(req.params.id), 10);
+      if (Number.isNaN(id)) return res.status(400).json({ message: "Invalid id" });
+      const s = await storage.getMeritSummary(id);
+      res.json({
+        total: s.total,
+        virtual: s.virtual,
+        real: s.real,
+        rank: s.rank,
+        nextRank: s.nextRank,
+        badges: s.awards.map((a) => ({ meritKey: a.meritKey, route: a.route, points: a.points })),
+      });
+    } catch (e) { next(e); }
+  });
+
+  // Manual admin grant (escape hatch — earning is otherwise automatic).
+  app.post("/api/merits/award", requireAuth, requireAdmin, async (req, res, next) => {
+    try {
+      const { userId, meritKey, points, note, route } = req.body ?? {};
+      if (!userId || !meritKey) return res.status(400).json({ message: "userId and meritKey are required" });
+      const award = await storage.awardMerit(req.user!.id, Number(userId), String(meritKey), {
+        points: points != null ? Number(points) : undefined,
+        note: note ? String(note) : undefined,
+        route,
+      });
+      res.status(201).json({ award });
+    } catch (e) { next(e); }
+  });
+
+  app.delete("/api/merits/:id", requireAuth, requireAdmin, async (req, res, next) => {
+    try {
+      await storage.removeMeritAward(parseInt(String(req.params.id), 10));
+      res.json({ ok: true });
     } catch (e) { next(e); }
   });
 
@@ -317,6 +379,11 @@ export async function registerRoutes(
       const event = await storage.getEvent(parsed.eventId);
       if (!event) return res.status(404).json({ message: "Event not found" });
       const rsvp = await storage.upsertRsvp(req.user!.id, parsed);
+      // Virtual-route merit: first RSVP (going) — idempotent.
+      if (rsvp.status === "going") {
+        try { await storage.ensureMerit(req.user!.id, "first_rsvp"); }
+        catch (e) { console.error("merit first_rsvp:", e); }
+      }
       res.status(201).json({ rsvp });
     } catch (e) { next(e); }
   });
@@ -367,6 +434,13 @@ export async function registerRoutes(
     try {
       const parsed = insertPostSchema.parse(req.body);
       const post = await storage.createPost(req.user!.id, parsed);
+      // Virtual-route merits: first post + milestone posts (idempotent).
+      try {
+        await storage.ensureMerit(req.user!.id, "first_post");
+        const n = await storage.countPostsByUser(req.user!.id);
+        if (n >= 5) await storage.ensureMerit(req.user!.id, "posts_5");
+        if (n >= 25) await storage.ensureMerit(req.user!.id, "posts_25");
+      } catch (e) { console.error("merit post:", e); }
       res.status(201).json({ post });
     } catch (e) { next(e); }
   });
@@ -392,6 +466,9 @@ export async function registerRoutes(
     try {
       const parsed = insertCommentSchema.parse({ ...req.body, postId: parseInt(String(req.params.id), 10) });
       const comment = await storage.createComment(req.user!.id, parsed);
+      // Virtual-route merit: first comment (idempotent).
+      try { await storage.ensureMerit(req.user!.id, "first_comment"); }
+      catch (e) { console.error("merit first_comment:", e); }
       res.status(201).json({ comment });
     } catch (e) { next(e); }
   });
