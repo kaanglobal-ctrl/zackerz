@@ -1,5 +1,10 @@
 import { cn } from "@/lib/utils";
 
+// This is the member's PAID MEMBERSHIP PLAN (selected at checkout — see
+// checkout.tsx / membership.tsx / shared/schema.ts membership.tier), not an
+// earned rank. It is intentionally separate from the LEVELZ merit rank
+// ladder in shared/merits.ts (MERIT_RANKS) — one reflects what a member
+// bought, the other reflects what they've contributed. Don't merge these.
 interface MemberLevelBadgeProps {
   tier?: "prospect" | "mindset" | "executive" | "og" | string | null;
   className?: string;

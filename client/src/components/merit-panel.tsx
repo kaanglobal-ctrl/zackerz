@@ -1,26 +1,22 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import {
-  Trophy, Globe, Footprints, Sparkles, Award, Check, ArrowRight,
-} from "lucide-react";
+import { Globe, Footprints, Check } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import {
-  MERITS, type MeritSummary, type MeritAward,
+  MERITS, type MeritSummary, type MeritAward, type MeritDef,
 } from "@shared/merits";
 import { useState, type FormEvent } from "react";
+import LevelzChain from "@/components/levelz-chain";
 
 type Member = { id: number; username: string | null; fullName: string | null };
-
-const RANK_NAMES = ["Initiate", "Builder", "Steward", "Veteran", "Legend"];
 
 function RouteCard({ label, points, total, icon: Icon, accent, barClass }: {
   label: string; points: number; total: number; icon: typeof Globe; accent: string; barClass: string;
@@ -110,56 +106,57 @@ function AdminAwardForm() {
   );
 }
 
+function groupByCategory(defs: MeritDef[]): Record<string, MeritDef[]> {
+  const grouped: Record<string, MeritDef[]> = {};
+  defs.forEach((d) => {
+    grouped[d.category] = grouped[d.category] || [];
+    grouped[d.category].push(d);
+  });
+  return grouped;
+}
+
 export default function MeritPanel() {
   const { user } = useAuth();
   const { data: summary, isLoading } = useQuery<MeritSummary>({ queryKey: ["/api/merits/me"] });
+  const [showLedger, setShowLedger] = useState(false);
 
   if (isLoading || !summary) {
     return (
       <Card className="border-border">
-        <CardHeader><CardTitle className="font-display text-xl">Merits</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="font-display text-xl">LEVELZ</CardTitle></CardHeader>
         <CardContent><p className="text-muted-foreground">Loading merits…</p></CardContent>
       </Card>
     );
   }
 
-  const earnedKeys = new Set(summary.awards.map((a: MeritAward) => a.meritKey));
-  const virtualMerits = MERITS.filter((m) => m.route === "virtual");
-  const realMerits = MERITS.filter((m) => m.route === "real");
-  const nextRank = summary.nextRank;
-  const rankFloor = summary.rank.min;
-  const rankSpan = nextRank ? nextRank.min - rankFloor : 1;
-  const rankPct = nextRank ? Math.min(100, Math.round(((summary.total - rankFloor) / rankSpan) * 100)) : 100;
+  const earnedAwards = new Map<string, MeritAward[]>();
+  summary.awards.forEach((a: MeritAward) => {
+    const list = earnedAwards.get(a.meritKey) ?? [];
+    list.push(a);
+    earnedAwards.set(a.meritKey, list);
+  });
 
-  const recent = summary.awards.slice(0, 6);
+  const categories = groupByCategory(MERITS);
 
   return (
     <Card className="border-border">
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="font-display text-xl">Merits</CardTitle>
-        <span className="flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-          <Trophy className="h-3.5 w-3.5" /> Rank {summary.rank.tier} · {summary.rank.name}
-        </span>
+      <CardHeader>
+        <p className="mb-1 font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
+          merit chain of the order
+        </p>
+        <CardTitle className="font-display text-2xl tracking-wide">LEVELZ</CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
-        {/* Total + rank progress */}
-        <div>
-          <div className="flex items-end justify-between">
-            <div>
-              <p className="font-display text-4xl">{summary.total}</p>
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">merit points</p>
-            </div>
-            {nextRank ? (
-              <p className="text-right text-xs text-muted-foreground">
-                {nextRank.min - summary.total} pts to <span className="text-foreground">Rank {nextRank.tier} · {nextRank.name}</span>
-              </p>
-            ) : (
-              <p className="text-right text-xs text-primary">Top rank reached</p>
-            )}
-          </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-border">
-            <div className="h-full bg-primary" style={{ width: `${rankPct}%` }} />
-          </div>
+        <div className="flex flex-wrap items-baseline gap-3">
+          <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+            your zackerz level
+          </span>
+          <span className="font-display text-3xl" style={{ color: "#5C8374" }}>{summary.total}</span>
+          {summary.nextRank && (
+            <span className="ml-auto font-mono text-xs text-muted-foreground">
+              {summary.nextRank.min - summary.total} to {summary.nextRank.name}
+            </span>
+          )}
         </div>
 
         {/* Route split */}
@@ -168,56 +165,50 @@ export default function MeritPanel() {
           <RouteCard label="Real route" points={summary.real} total={summary.total} icon={Footprints} accent="text-amber-500" barClass="bg-amber-500" />
         </div>
 
-        {/* Badges */}
-        <div>
-          <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Badges</p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {[...virtualMerits, ...realMerits].map((m) => {
-              const earned = earnedKeys.has(m.key);
-              return (
-                <div
-                  key={m.key}
-                  className={`flex items-start gap-2 rounded-lg border p-3 ${earned ? "border-primary/40 bg-primary/5" : "border-border bg-card/30 opacity-60"}`}
-                >
-                  <Award className={`mt-0.5 h-4 w-4 shrink-0 ${earned ? "text-primary" : "text-muted-foreground"}`} />
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1.5 text-sm font-medium">
-                      {m.title} <span className="text-xs text-muted-foreground">+{m.points}</span>
-                      {earned && <Check className="h-3.5 w-3.5 text-primary" />}
-                    </p>
-                    <p className="text-xs text-muted-foreground">{m.description}</p>
-                    <p className="mt-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">{m.route === "virtual" ? "Virtual" : "Real"}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        {/* Rank chain */}
+        <LevelzChain total={summary.total} />
 
-        {/* Next missions */}
-        {recent.length > 0 && (
-          <div>
-            <p className="mb-2 flex items-center gap-1.5 text-xs uppercase tracking-wider text-muted-foreground">
-              <Sparkles className="h-3.5 w-3.5" /> Recent merits
-            </p>
-            <ul className="space-y-1.5">
-              {recent.map((a) => {
-                const def = MERITS.find((m) => m.key === a.meritKey);
-                return (
-                  <li key={a.id} className="flex items-center justify-between text-sm">
-                    <span className="flex items-center gap-1.5">
-                      <ArrowRight className="h-3 w-3 text-muted-foreground" />
-                      {def?.title ?? a.meritKey}
-                      {a.sourceType === "admin" && <span className="text-[10px] uppercase tracking-wider text-primary">admin</span>}
-                    </span>
-                    <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                      +{a.points}
-                      <span>{new Date(a.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
+        {/* Merit ledger */}
+        <button
+          type="button"
+          onClick={() => setShowLedger((s) => !s)}
+          className="w-full border-t border-border pt-4 text-left font-mono text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground"
+        >
+          {showLedger ? "hide the merit ledger" : "view the merit ledger"}
+        </button>
+
+        {showLedger && (
+          <div className="space-y-6">
+            {Object.entries(categories).map(([category, defs]) => (
+              <div key={category}>
+                <p className="mb-2 font-mono text-xs uppercase tracking-wider text-muted-foreground">{category}</p>
+                <div className="space-y-0">
+                  {defs.map((def) => {
+                    const awards = earnedAwards.get(def.key) ?? [];
+                    const done = awards.length > 0;
+                    const pointsEarned = awards.reduce((s, a) => s + a.points, 0);
+                    return (
+                      <div
+                        key={def.key}
+                        className="flex items-center justify-between gap-3 border-b border-border/60 py-2 last:border-none"
+                      >
+                        <span className={`flex items-center gap-1.5 text-sm ${done ? "text-foreground" : "text-muted-foreground"}`}>
+                          {done && <Check className="h-3.5 w-3.5 shrink-0" style={{ color: "#5C8374" }} />}
+                          {def.title}
+                          {def.repeatable && awards.length > 1 ? ` ×${awards.length}` : ""}
+                        </span>
+                        <span
+                          className="whitespace-nowrap font-mono text-sm font-medium"
+                          style={{ color: done ? "#5C8374" : undefined }}
+                        >
+                          {done ? `+${pointsEarned}` : def.points}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         )}
 

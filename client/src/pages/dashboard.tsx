@@ -8,12 +8,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import MemberLevelBadge from "@/components/member-level-badge";
-import { Calendar, MapPin, Users, Clock, ShieldCheck, ShieldAlert, Hourglass, CheckCircle2 } from "lucide-react";
+import { Calendar, MapPin, Users, Clock, ShieldCheck, ShieldAlert, Hourglass, CheckCircle2, Compass } from "lucide-react";
 import { Link } from "wouter";
 import { useState } from "react";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import MeritPanel from "@/components/merit-panel";
+import type { MeritSummary } from "@shared/merits";
 
 type Membership = { id: number; tier: "prospect" | "mindset" | "executive" | "og"; status: string; expiresAt: string };
 type Application = { id: number; status: "pending" | "approved" | "rejected" };
@@ -41,6 +42,7 @@ export default function Dashboard() {
   });
   const { data: rsvpData } = useQuery<{ rsvps: Rsvp[] }>({ queryKey: ["/api/rsvps/me"] });
   const { data: eventData } = useQuery<{ events: EventItem[] }>({ queryKey: ["/api/events"] });
+  const { data: meritSummary } = useQuery<MeritSummary>({ queryKey: ["/api/merits/me"] });
 
   const application = appData?.application ?? null;
   const membership = memData?.membership ?? null;
@@ -89,11 +91,16 @@ export default function Dashboard() {
               <h1 className="font-display text-4xl">Welcome, {user?.username}.</h1>
               <p className="mt-1 text-muted-foreground">{user?.email}</p>
             </div>
-            {membership && <MemberLevelBadge tier={membership.tier} />}
+            {membership && (
+              <div className="flex items-center gap-2">
+                <span className="text-xs uppercase tracking-wider text-muted-foreground">Plan</span>
+                <MemberLevelBadge tier={membership.tier} />
+              </div>
+            )}
           </div>
 
           {/* Status row */}
-          <div className="mb-10 grid gap-4 sm:grid-cols-3">
+          <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {/* Application status */}
             <Card className="border-border">
               <CardContent className="p-5">
@@ -138,6 +145,35 @@ export default function Dashboard() {
                 <p className="mt-2 font-display text-xl">{myRsvps.length} RSVPs</p>
               </CardContent>
             </Card>
+
+            {/* LEVELZ quick glance */}
+            <Card className="border-[#2A2B27] bg-[#0B0D0C]">
+              <CardContent className="p-5">
+                {meritSummary ? (
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider" style={{ color: "#7A8A7C" }}>
+                        <Compass className="h-4 w-4" /> Zackerz level
+                      </div>
+                      <a href="#levelz" className="mt-2 inline-block text-xs hover:underline" style={{ color: "#5C8374" }}>
+                        View the merit chain
+                      </a>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-display text-xl" style={{ color: "#E8E1D3" }}>{meritSummary.rank.name}</p>
+                      <p className="font-mono text-sm font-medium" style={{ color: "#5C8374" }}>{meritSummary.total} MRT</p>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider" style={{ color: "#7A8A7C" }}>
+                      <Compass className="h-4 w-4" /> Zackerz level
+                    </div>
+                    <p className="mt-2 text-sm text-muted-foreground">Loading…</p>
+                  </>
+                )}
+              </CardContent>
+            </Card>
           </div>
 
           <div className="grid gap-8 lg:grid-cols-3">
@@ -169,8 +205,15 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            {/* Upcoming events */}
-            <Card className="border-border lg:col-span-2">
+            {/* LEVELZ */}
+            <div id="levelz" className="lg:col-span-2 scroll-mt-24">
+              <MeritPanel />
+            </div>
+          </div>
+
+          {/* Upcoming events */}
+          <div className="mt-8">
+            <Card className="border-border">
               <CardHeader>
                 <CardTitle className="font-display text-xl">Upcoming events</CardTitle>
               </CardHeader>
@@ -223,11 +266,6 @@ export default function Dashboard() {
                 )}
               </CardContent>
             </Card>
-          </div>
-
-          {/* Merit system */}
-          <div className="mt-8">
-            <MeritPanel />
           </div>
         </div>
       </main>
