@@ -30,6 +30,7 @@ import { MessageDockProvider, useMessageDock } from "@/hooks/use-message-dock";
 import MessageDock from "@/components/message-dock";
 import { useAuth } from "@/hooks/use-auth";
 import LevelRoute from "@/components/level-route";
+import AuthGate from "@/components/auth-gate";
 
 // Pushes the routed content to the right on desktop when the message dock is open.
 function DockedShell({ children }: { children: React.ReactNode }) {
@@ -80,10 +81,12 @@ function App() {
             <TooltipProvider>
               <Toaster />
               <Router hook={useHashLocation}>
-                <DockedShell>
-                  <AppRouter />
-                </DockedShell>
-                <MessageDock />
+                <AuthGate>
+                  <DockedShell>
+                    <AppRouter />
+                  </DockedShell>
+                  <MessageDock />
+                </AuthGate>
               </Router>
             </TooltipProvider>
           </MessageDockProvider>
