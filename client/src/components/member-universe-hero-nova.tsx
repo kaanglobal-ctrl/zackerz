@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import * as Lucide from "lucide-react";
 import { UNIVERSE_SECTIONS, RING_RADII, type UniverseSection } from "@/lib/member-universe";
+import StarUnlockMission from "@/components/star-unlock-mission";
 
 // Render a lucide icon by name as a thin monoline "skeleton" glyph — outline only,
 // fine stroke, no fill — keeps a refined, uniform look across all sections.
@@ -802,6 +803,20 @@ export default function MemberUniverseHeroNova() {
           Drag the globe · tap a node to explore
         </div>
       )}
+
+      {/* Star Unlock mission — self-contained interactive overlay. Wrapper is
+          click-through so the 3D globe stays draggable; only the star + its
+          popover capture pointer events. */}
+      <div
+        className={`pointer-events-none absolute bottom-24 left-6 z-40 transition-opacity duration-700 sm:bottom-16 sm:left-10 ${
+          ready ? "opacity-100" : "opacity-0"
+        }`}
+        data-testid="universe-star-mission"
+      >
+        <div className="pointer-events-auto">
+          <StarUnlockMission />
+        </div>
+      </div>
     </div>
   );
 }
