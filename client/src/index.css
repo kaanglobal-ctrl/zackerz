@@ -636,6 +636,17 @@
   transform: translate3d(0, -100%, 0);
 }
 
+/* ===== Universe: static locked gold star pattern background ===== */
+.universe-star-bg {
+  position: absolute;
+  inset: 0;
+  background-color: #05060a;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cpath d='M36 6 L38 32 L64 36 L38 40 L36 66 L34 40 L8 36 L34 32 Z' fill='%23b8923a' opacity='0.18'/%3E%3C/svg%3E");
+  background-size: 72px 72px;
+  background-position: center;
+  pointer-events: none;
+}
+
 @keyframes curtain-fade-in {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }

@@ -57,7 +57,7 @@ export default function MemberUniverseHero() {
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(mount.clientWidth, mount.clientHeight);
-    renderer.setClearColor(0x05060a, 1);
+    renderer.setClearColor(0x05060a, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -117,10 +117,8 @@ export default function MemberUniverseHero() {
     const warm = [0.95, 0.9, 0.75];
     const white = [0.95, 0.95, 1.0];
     const blue = [0.6, 0.75, 1.0];
-    const farStars = makeStarLayer(2200, 16, 40, 0.05, [warm, white, blue], 0.7);
-    const midStars = makeStarLayer(700, 8, 18, 0.09, [gold, warm], 0.85);
-    const nearStars = makeStarLayer(120, 5, 10, 0.22, [gold, white], 0.95);
-    const stars = farStars.pts; // kept for slow rotation below
+    // 3D starfield removed — a static, locked gold star pattern now serves as the
+    // universe background (see .universe-star-bg layer in the JSX below).
 
     // --- nebula sprite layers (rich, multi-color clouds) ----------------------
     const nebulaDefs = [
@@ -376,13 +374,7 @@ export default function MemberUniverseHero() {
       camera.position.y = -cur.y * 2;
       camera.lookAt(0, 0, 0);
 
-      // slow starfield rotation (each layer drifts slightly differently)
-      stars.rotation.y += 0.00025;
-      stars.rotation.x += 0.0001;
-      midStars.pts.rotation.y -= 0.00015;
-      nearStars.pts.rotation.y += 0.0004;
-      // gentle twinkle
-      nearStars.mat.opacity = 0.8 + Math.sin(t * 2) * 0.12;
+      // starfield removed — background is now the static gold star pattern
 
       nebulas.forEach((n, i) => {
         n.position.x += Math.sin(t * 0.1 + i) * 0.002;
@@ -413,10 +405,6 @@ export default function MemberUniverseHero() {
       mount.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
       renderer.dispose();
-      [farStars, midStars, nearStars].forEach((sl) => {
-        sl.geo.dispose();
-        sl.mat.dispose();
-      });
       if (mount.contains(renderer.domElement)) mount.removeChild(renderer.domElement);
     };
   }, [prefersReduced]);
@@ -435,6 +423,8 @@ export default function MemberUniverseHero() {
       className="universe-hero relative h-[100svh] w-full overflow-hidden bg-[#05060a]"
       data-testid="member-universe-hero"
     >
+      {/* static, locked gold star pattern background */}
+      <div className="universe-star-bg" aria-hidden />
       {/* three.js canvas mount */}
       <div ref={canvasRef} className="absolute inset-0" aria-hidden />
 
