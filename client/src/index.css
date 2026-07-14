@@ -554,6 +554,10 @@
 
 /* ===== Intro curtain (Chapters / Clubs / Events / Network) ===== */
 .curtain-intro {
+  /* Height of the decorative strip left pinned at the top after the curtain
+     rises (0 = roll fully away). Declared here so it is actually tunable, not
+     just an inline fallback in the --rising rule below. */
+  --curtain-remainder: 6rem;
   position: fixed;
   top: 4rem;
   left: 0;
