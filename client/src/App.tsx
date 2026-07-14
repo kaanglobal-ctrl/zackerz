@@ -29,6 +29,7 @@ import Chat from "@/pages/chat";
 import { MessageDockProvider, useMessageDock } from "@/hooks/use-message-dock";
 import MessageDock from "@/components/message-dock";
 import { useAuth } from "@/hooks/use-auth";
+import LevelRoute from "@/components/level-route";
 
 // Pushes the routed content to the right on desktop when the message dock is open.
 function DockedShell({ children }: { children: React.ReactNode }) {
@@ -53,18 +54,18 @@ function AppRouter() {
       <Route path="/faq" component={Faq} />
       <Route path="/apply" component={Apply} />
       <Route path="/login" component={Login} />
-      <Route path="/dashboard" component={Dashboard} />
+      <Route path="/dashboard"><LevelRoute><Dashboard /></LevelRoute></Route>
       <Route path="/checkout" component={Checkout} />
-      <Route path="/admin" component={Admin} />
-      <Route path="/members" component={Members} />
-      <Route path="/members/:id" component={MemberProfile} />
-      <Route path="/universe" component={UniversePage} />
-      <Route path="/clubs" component={ClubsPage} />
-      <Route path="/network" component={WorldMap} />
-      <Route path="/feed" component={Feed} />
-      <Route path="/chat" component={Chat} />
-      <Route path="/messages" component={MessagesPage} />
-      <Route path="/messages/:partnerId" component={MessagesPage} />
+      <Route path="/admin"><LevelRoute><Admin /></LevelRoute></Route>
+      <Route path="/members"><LevelRoute><Members /></LevelRoute></Route>
+      <Route path="/members/:id"><LevelRoute><MemberProfile /></LevelRoute></Route>
+      <Route path="/universe"><LevelRoute><UniversePage /></LevelRoute></Route>
+      <Route path="/clubs"><LevelRoute><ClubsPage /></LevelRoute></Route>
+      <Route path="/network"><LevelRoute><WorldMap /></LevelRoute></Route>
+      <Route path="/feed"><LevelRoute><Feed /></LevelRoute></Route>
+      <Route path="/chat"><LevelRoute><Chat /></LevelRoute></Route>
+      <Route path="/messages"><LevelRoute><MessagesPage /></LevelRoute></Route>
+      <Route path="/messages/:partnerId"><LevelRoute><MessagesPage /></LevelRoute></Route>
       <Route component={NotFound} />
     </Switch>
   );
