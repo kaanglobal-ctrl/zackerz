@@ -28,8 +28,10 @@ export default function FlightDeckButton({
         "text-[11px] font-semibold uppercase tracking-[0.18em] transition-all duration-200",
         fullWidth && "w-full justify-center",
         active
-          ? "border-primary/80 text-primary shadow-[0_0_12px_-2px_hsl(var(--primary)/0.7),inset_0_0_8px_-4px_hsl(var(--primary)/0.6)]"
-          : "border-primary/60 text-[#f0c9a6] hover:border-primary hover:shadow-[0_0_14px_-3px_hsl(var(--primary)/0.7)]",
+          ? "border-primary text-primary"
+          : "border-primary/60 text-[#f0c9a6] hover:border-primary",
+        // Strong glow only on hover — regardless of active state
+        "hover:shadow-[0_0_14px_-3px_hsl(var(--primary)/0.85),inset_0_0_8px_-4px_hsl(var(--primary)/0.5)]",
       )}
       style={{
         background:
@@ -40,9 +42,7 @@ export default function FlightDeckButton({
       <span
         className={cn(
           "relative block h-4 w-4 overflow-hidden rounded-full border border-primary/70 transition-shadow duration-200",
-          active
-            ? "shadow-[0_0_6px_hsl(var(--primary)/0.55)]"
-            : "shadow-none group-hover:shadow-[0_0_6px_hsl(var(--primary)/0.55)]"
+          "shadow-none group-hover:shadow-[0_0_6px_hsl(var(--primary)/0.7)]"
         )}
       >
         <span
