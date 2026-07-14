@@ -305,3 +305,38 @@ export const chapterCheckins = sqliteTable("chapter_checkins", {
 });
 
 export type ChapterCheckin = typeof chapterCheckins.$inferSelect;
+
+// ---------- Channel Chat (Postgres, migration 0004) ----------
+// These tables live only in the raw Postgres migration (uuid ids), not in the
+// legacy sqlite drizzle schema above — so they are hand-typed here.
+export const insertChannelMessageSchema = z.object({
+  body: z.string().min(1).max(4000),
+  replyTo: z.string().uuid().optional(),
+});
+
+export type InsertChannelMessage = z.infer<typeof insertChannelMessageSchema>;
+
+export type ChatChannel = {
+  id: string;
+  slug: string;
+  name: string;
+  type: string;
+  isGlobal: boolean;
+  createdBy: string | null;
+  createdAt: string;
+};
+
+export type ChatMessage = {
+  id: string;
+  channelId: string;
+  senderId: number;
+  kind: string;
+  body: string | null;
+  metadata: unknown | null;
+  replyTo: string | null;
+  createdAt: string;
+  updatedAt: string | null;
+  deletedAt: string | null;
+  authorName: string;
+  authorFullName: string | null;
+};

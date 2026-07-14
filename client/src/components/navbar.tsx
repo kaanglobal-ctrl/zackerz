@@ -23,6 +23,7 @@ const MEMBER_NAV = [
   { label: "Chapters", href: "/chapters" },
   { label: "Clubs", href: "/clubs" },
   { label: "Events", href: "/events" },
+  { label: "Chat", href: "/chat" },
 ];
 
 const UNIVERSE_HREF = "/universe";

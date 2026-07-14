@@ -25,6 +25,7 @@ import MemberProfile from "@/pages/member-profile";
 import WorldMap from "@/pages/world-map";
 import Feed from "@/pages/feed";
 import MessagesPage from "@/pages/messages";
+import Chat from "@/pages/chat";
 import { MessageDockProvider, useMessageDock } from "@/hooks/use-message-dock";
 import MessageDock from "@/components/message-dock";
 import { useAuth } from "@/hooks/use-auth";
@@ -61,6 +62,7 @@ function AppRouter() {
       <Route path="/clubs" component={ClubsPage} />
       <Route path="/network" component={WorldMap} />
       <Route path="/feed" component={Feed} />
+      <Route path="/chat" component={Chat} />
       <Route path="/messages" component={MessagesPage} />
       <Route path="/messages/:partnerId" component={MessagesPage} />
       <Route component={NotFound} />

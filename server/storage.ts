@@ -4,6 +4,7 @@ import {
   type Rsvp, type InsertRsvp, type ProfileUpdate,
   type Post, type InsertPost, type Comment, type InsertComment,
   type InsertMessage, type Message,
+  type ChatChannel, type ChatMessage,
 } from '../shared/schema';
 import {
   MERITS, meritByKey, rankForPoints, nextRank,
@@ -171,6 +172,35 @@ function unwrap<T>(res: { data: T | null; error: any }): T {
   return res.data as T;
 }
 
+function mapChannel(r: any): ChatChannel {
+  return {
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    type: r.type,
+    isGlobal: !!r.is_global,
+    createdBy: r.created_by ?? null,
+    createdAt: r.created_at,
+  };
+}
+
+function mapChatMessage(r: any): ChatMessage {
+  return {
+    id: r.id,
+    channelId: r.channel_id,
+    senderId: r.sender_id,
+    kind: r.kind ?? "text",
+    body: r.body ?? null,
+    metadata: r.metadata ?? null,
+    replyTo: r.reply_to ?? null,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at ?? null,
+    deletedAt: r.deleted_at ?? null,
+    authorName: "",
+    authorFullName: null,
+  };
+}
+
 // ---------- Chapters Gate: time-based open/sealed logic ----------
 // IANA timezone per chapter city (Gate status is computed in local time).
 const CITY_TIMEZONES: Record<string, string> = {
@@ -276,6 +306,12 @@ export interface IStorage {
   listConversations(userId: number): Promise<{ partnerId: number; partnerName: string; partnerFullName: string | null; lastContent: string; lastAt: string; unread: number }[]>;
   markThreadRead(userId: number, partnerId: number): Promise<void>;
   unreadCount(userId: number): Promise<number>;
+  // channel chat
+  listChannels(userId: number): Promise<ChatChannel[]>;
+  getChannelBySlug(slug: string): Promise<ChatChannel | undefined>;
+  canAccessChannel(userId: number, channel: ChatChannel): Promise<boolean>;
+  listChannelMessages(channelId: string, before: string | undefined, limit: number): Promise<ChatMessage[]>;
+  postChannelMessage(channelId: string, senderId: number, body: string, replyTo?: string): Promise<ChatMessage>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -811,6 +847,81 @@ export class DatabaseStorage implements IStorage {
       .createSignedUrl(path, 300); // 5 minutes
     if (res.error || !res.data?.signedUrl) return null;
     return res.data.signedUrl;
+  }
+
+  // ---------- Channel chat (global + future channels) ----------
+  async listChannels(userId: number) {
+    // Global channels are visible to every authenticated member; private
+    // channels only to their members. Merge both, de-duped by id.
+    const globals = (unwrap(await supabase.from('chat_channels')
+      .select('*').eq('is_global', true)) as any[]).map(mapChannel);
+
+    const memberRows = unwrap(await supabase.from('chat_channel_members')
+      .select('channel_id').eq('user_id', userId)) as any[];
+    const memberIds = memberRows.map((m) => m.channel_id);
+
+    let joined: ChatChannel[] = [];
+    if (memberIds.length) {
+      joined = (unwrap(await supabase.from('chat_channels')
+        .select('*').in('id', memberIds)) as any[]).map(mapChannel);
+    }
+
+    const byId = new Map<string, ChatChannel>();
+    for (const c of [...globals, ...joined]) byId.set(c.id, c);
+    return Array.from(byId.values());
+  }
+
+  async getChannelBySlug(slug: string) {
+    const res = await supabase.from('chat_channels').select('*').eq('slug', slug).maybeSingle();
+    return res.data ? mapChannel(res.data) : undefined;
+  }
+
+  async canAccessChannel(userId: number, channel: ChatChannel) {
+    if (channel.isGlobal) return true;
+    const res = await supabase.from('chat_channel_members')
+      .select('channel_id').eq('channel_id', channel.id).eq('user_id', userId).maybeSingle();
+    return !!res.data;
+  }
+
+  // Resolve author display names for a batch of messages in one query.
+  private async attachAuthors(msgs: ChatMessage[]) {
+    const ids = Array.from(new Set(msgs.map((m) => m.senderId).filter((v) => v != null)));
+    if (!ids.length) return msgs;
+    const rows = unwrap(await supabase.from('users')
+      .select('id,username,full_name').in('id', ids as any[])) as any[];
+    const byId = new Map<number, { username: string; fullName: string | null }>();
+    for (const r of rows) byId.set(r.id, { username: r.username, fullName: r.full_name ?? null });
+    for (const m of msgs) {
+      const u = byId.get(m.senderId);
+      m.authorName = u?.username ?? "unknown";
+      m.authorFullName = u?.fullName ?? null;
+    }
+    return msgs;
+  }
+
+  async listChannelMessages(channelId: string, before: string | undefined, limit: number) {
+    let q = supabase.from('chat_messages').select('*')
+      .eq('channel_id', channelId)
+      .is('deleted_at', null)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (before) q = q.lt('created_at', before);
+    const rows = (unwrap(await q) as any[]).map(mapChatMessage);
+    rows.reverse(); // return oldest -> newest for display
+    return this.attachAuthors(rows);
+  }
+
+  async postChannelMessage(channelId: string, senderId: number, body: string, replyTo?: string) {
+    const res = await supabase.from('chat_messages').insert({
+      channel_id: channelId,
+      sender_id: senderId,
+      kind: 'text',
+      body,
+      reply_to: replyTo ?? null,
+    }).select('*').single();
+    const msg = mapChatMessage(unwrap(res));
+    const [withAuthor] = await this.attachAuthors([msg]);
+    return withAuthor;
   }
 }
 

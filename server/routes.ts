@@ -7,6 +7,7 @@ import {
   insertUserSchema, insertApplicationSchema, insertMembershipSchema,
   insertRsvpSchema, profileUpdateSchema, TIERS,
   insertPostSchema, insertCommentSchema, insertMessageSchema,
+  insertChannelMessageSchema,
   type User,
 } from "../shared/schema";
 
@@ -541,6 +542,44 @@ export async function registerRoutes(
       const url = await storage.signedAttachmentUrl(msg.attachmentPath);
       if (!url) return res.status(500).json({ message: "Could not generate download link" });
       res.json({ url, name: msg.attachmentName, mime: msg.attachmentMime });
+    } catch (e) { next(e); }
+  });
+
+  // ---------- Channel chat (Global ZACKERZ Chat) ----------
+  app.get("/api/channels", requireAuth, async (req, res, next) => {
+    try {
+      res.json({ channels: await storage.listChannels(req.user!.id) });
+    } catch (e) { next(e); }
+  });
+
+  app.get("/api/channels/:slug/messages", requireAuth, async (req, res, next) => {
+    try {
+      const channel = await storage.getChannelBySlug(String(req.params.slug));
+      if (!channel) return res.status(404).json({ message: "Channel not found" });
+      if (!(await storage.canAccessChannel(req.user!.id, channel))) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+      const before = req.query.before ? String(req.query.before) : undefined;
+      const limitRaw = parseInt(String(req.query.limit ?? "50"), 10);
+      const limit = Math.min(Math.max(Number.isNaN(limitRaw) ? 50 : limitRaw, 1), 100);
+      const messages = await storage.listChannelMessages(channel.id, before, limit);
+      res.json({ channel, messages });
+    } catch (e) { next(e); }
+  });
+
+  app.post("/api/channels/:slug/messages", requireAuth, async (req, res, next) => {
+    try {
+      const channel = await storage.getChannelBySlug(String(req.params.slug));
+      if (!channel) return res.status(404).json({ message: "Channel not found" });
+      if (!(await storage.canAccessChannel(req.user!.id, channel))) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+      const parsed = insertChannelMessageSchema.parse(req.body);
+      // sender is always the authenticated user — never trust the client.
+      const message = await storage.postChannelMessage(
+        channel.id, req.user!.id, parsed.body, parsed.replyTo,
+      );
+      res.status(201).json({ message });
     } catch (e) { next(e); }
   });
 
