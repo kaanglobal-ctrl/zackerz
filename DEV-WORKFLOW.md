@@ -26,27 +26,43 @@ npm run dev
 > (gleiche Keys wie prod, oder ein separates Test-Projekt), siehst Änderungen
 > in Sekundenbruchteilen — prod bleibt völlig unangetastet.
 
-## 3) Staging auf `zackerz-test`
+## 3) Staging auf `zackerz-test` (git-connected)
 
-Wenn lokal gut aussieht, auf Staging pushen — nicht direkt auf prod.
+**Wichtig — wie deine Vercel-Projekte wirklich verbunden sind:**
+
+- `zackerz-test` ist das Projekt, das mit GitHub verknüpft ist. Jeder `git push`
+  triggert hier einen Build:
+  - Push auf `main` → Production-Deploy des `zackerz-test`-Projekts
+    (Test-Domain wie `zackerz-test.vercel.app`, NICHT www.zackerz.com)
+  - Push auf einen Branch → Preview-Deployment mit eigener URL
+- `zackerz` (www.zackerz.com, projectId `prj_XMZF8RtXX27DmfGIcEK9mBnpHoH9`)
+  ist **nicht** mit Git verknüpft. Das ist echtes Prod und wird manuell deployt.
+
+Staging also = auf einen Branch pushen, Preview-URL aus dem Vercel-Commit-Status nehmen:
 
 ```bash
-# Preview-Deploy (nicht prod) — kurzlebige URL zum Testen:
-vercel --token "$VERCEL_TOKEN"            # deployt zu zackerz-test Preview
-
-# ODER über Git: Branch pushen, Vercel baut automatisch eine Preview-URL
 git checkout -b edit/navbar-tweak
-git push origin edit/navbar-tweak
+git push origin edit/navbar-tweak     # → Vercel baut Preview-URL
+# Preview-URL steht als "Vercel"-Status am Commit / im PR
 ```
 
-## 4) Nur bei echten Releases → Prod
+> Push auf `main` aktualisiert nur das `zackerz-test`-Projekt, NICHT www.zackerz.com.
+
+## 4) Nur bei echten Releases → Prod (www.zackerz.com)
+
+Prod ist das `zackerz`-Projekt (nicht git-connected), separater manueller Deploy:
 
 ```bash
 git checkout main
 git merge edit/navbar-tweak
-git push origin main
-npm run build && vercel --prod --token "$VERCEL_TOKEN"
+git push origin main                 # aktualisiert zackerz-test (staging-prod)
+npm run build
+vercel --prod --token "$VERCEL_TOKEN"   # deployt echtes Prod www.zackerz.com
 ```
+
+> Achtung: `vercel --prod` muss auf das `zackerz`-Projekt zeigen, nicht `zackerz-test`.
+> Falls lokal das falsche Projekt verlinkt ist, einmalig `vercel link` ausführen
+> und `zackerz` (prj_XMZF8RtXX27DmfGIcEK9mBnpHoH9) wählen.
 
 ---
 
