@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Menu, X, Sun, Moon, MessagesSquare } from "lucide-react";
 import Logo from "./logo";
 import { useAuth } from "@/hooks/use-auth";
+import { useInterfaceLevel } from "@/hooks/use-interface-level";
+import type { MemberFeature } from "@/lib/interface-levels";
 import { useTheme } from "@/hooks/use-theme";
 import { useMessageDock } from "@/hooks/use-message-dock";
 import { Button } from "@/components/ui/button";
@@ -17,13 +19,14 @@ const PUBLIC_NAV = [
   { label: "Apply", href: "/apply" },
 ];
 
-// Member tab pills. "Clubs" maps to the members directory.
-const MEMBER_NAV = [
-  { label: "Network", href: "/network" },
-  { label: "Chapters", href: "/chapters" },
-  { label: "Clubs", href: "/clubs" },
-  { label: "Events", href: "/events" },
-  { label: "Chat", href: "/chat" },
+// Member tab pills. Each declares the interface feature that gates it so the
+// nav only renders items the current level is allowed to see.
+const MEMBER_NAV: { label: string; href: string; feature: MemberFeature }[] = [
+  { label: "Network", href: "/network", feature: "network" },
+  { label: "Chapters", href: "/chapters", feature: "chapters" },
+  { label: "Clubs", href: "/clubs", feature: "clubs" },
+  { label: "Events", href: "/events", feature: "events" },
+  { label: "Chat", href: "/chat", feature: "chat" },
 ];
 
 const UNIVERSE_HREF = "/universe";
@@ -85,15 +88,20 @@ function MemberTabPill({
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [location] = useLocation();
-  const { isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated, logout } = useAuth();
+  const { canFeature } = useInterfaceLevel();
   const { theme, toggle } = useTheme();
   const { isOpen, toggleDock } = useMessageDock();
   const onUniverse = location === UNIVERSE_HREF;
 
-  // Member pills. On the Universe route the nav collapses to just the
-  // (blue, active) Universe pill — the other tabs reappear on any other route.
+  const showUniverse = canFeature("universe");
+  const memberNav = MEMBER_NAV.filter((item) => canFeature(item.feature));
+
+  // Member pills. Only items allowed by the current interface level render; a
+  // `pre` member sees no member pills at all. On the Universe route the nav
+  // collapses to just the (blue, active) Universe pill.
   const renderMemberPills = (onNavigate?: () => void) =>
-    onUniverse ? (
+    onUniverse && showUniverse ? (
       <MemberTabPill
         href={UNIVERSE_HREF}
         label="Universe"
@@ -104,15 +112,17 @@ export default function Navbar() {
       />
     ) : (
       <>
-        <MemberTabPill
-          href={UNIVERSE_HREF}
-          label="Universe"
-          active={false}
-          accent="gold"
-          onNavigate={onNavigate}
-          testId="nav-universe"
-        />
-        {MEMBER_NAV.map((item) => {
+        {showUniverse && (
+          <MemberTabPill
+            href={UNIVERSE_HREF}
+            label="Universe"
+            active={false}
+            accent="gold"
+            onNavigate={onNavigate}
+            testId="nav-universe"
+          />
+        )}
+        {memberNav.map((item) => {
           const active = location === item.href;
           return (
             <MemberTabPill
@@ -182,8 +192,8 @@ export default function Navbar() {
           </button>
           {isAuthenticated ? (
             <>
-              <FlightDeckButton />
-              {user?.role === "admin" && (
+              {canFeature("flightDeck") && <FlightDeckButton />}
+              {canFeature("admin") && (
                 <Link href="/admin">
                   <Button variant="ghost" size="sm">
                     Admin
@@ -250,7 +260,14 @@ export default function Navbar() {
               </button>
               {isAuthenticated ? (
                 <>
-                  <FlightDeckButton fullWidth onNavigate={() => setOpen(false)} />
+                  {canFeature("flightDeck") && (
+                    <FlightDeckButton fullWidth onNavigate={() => setOpen(false)} />
+                  )}
+                  {canFeature("admin") && (
+                    <Link href="/admin" onClick={() => setOpen(false)}>
+                      <Button variant="ghost" className="w-full">Admin</Button>
+                    </Link>
+                  )}
                   <Button variant="ghost" className="w-full" onClick={() => { setOpen(false); logout(); }}>
                     Sign out
                   </Button>

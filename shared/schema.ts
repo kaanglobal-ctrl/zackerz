@@ -14,6 +14,19 @@ export const users = sqliteTable("users", {
   country: text("country"),
   field: text("field"),
   bio: text("bio"),
+  // ---- Interface-level gating (additive, nullable). See
+  // client/src/lib/interface-levels.ts for how these drive the member ladder.
+  // All nullable so existing rows keep legacy full access until populated.
+  onboardingCompletedAt: text("onboarding_completed_at"),
+  participationUnlocked: integer("participation_unlocked", { mode: "boolean" }),
+  flightUnlocked: integer("flight_unlocked", { mode: "boolean" }),
+  // Active subscription duration in months. TODO(backend): can be computed from
+  // the `memberships` table (expiresAt - startedAt) instead of stored here;
+  // Universe access requires >= 4 (UNIVERSE_MIN_MONTHS).
+  subscriptionMonths: integer("subscription_months"),
+  universeAccess: integer("universe_access", { mode: "boolean" }),
+  // Admin hard override — one of the InterfaceLevel codes.
+  interfaceLevelOverride: text("interface_level_override"),
   createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
 });
 

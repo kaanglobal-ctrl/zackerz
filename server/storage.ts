@@ -48,6 +48,13 @@ function mapUser(r: any): User {
     country: r.country ?? null,
     field: r.field ?? null,
     bio: r.bio ?? null,
+    // Interface-level gating (nullable / may not exist pre-migration).
+    onboardingCompletedAt: r.onboarding_completed_at ?? null,
+    participationUnlocked: r.participation_unlocked ?? null,
+    flightUnlocked: r.flight_unlocked ?? null,
+    subscriptionMonths: r.subscription_months ?? null,
+    universeAccess: r.universe_access ?? null,
+    interfaceLevelOverride: r.interface_level_override ?? null,
     createdAt: r.created_at,
   };
 }
