@@ -609,16 +609,15 @@ export default function MemberUniverseHero() {
       )}
 
       {/* Locked constellation — multiple locked mission nodes spread across the
-          scene. The container is click-through so the globe stays draggable;
-          only the individual star nodes capture pointer events. */}
-      {!prefersReduced && (
+          scene. Rendered for all users (reduced-motion included — the component
+          honours the flag internally); the container is click-through so the
+          globe stays draggable, only the star nodes capture pointer events. */}
+      {ready && (
         <div
-          className={`absolute inset-0 z-40 transition-opacity duration-700 ${
-            ready ? "opacity-100" : "opacity-0"
-          }`}
+          className="absolute inset-0 z-40 opacity-100 transition-opacity duration-700"
           data-testid="universe-locked-constellation"
         >
-          <LockedConstellation />
+          <LockedConstellation reduceMotion={prefersReduced} />
         </div>
       )}
 

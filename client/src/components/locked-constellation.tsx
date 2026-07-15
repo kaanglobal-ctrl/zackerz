@@ -21,6 +21,8 @@ export interface LockedConstellationProps {
   /** Namespaced so these keys never collide with the hero mission overlay. */
   storagePrefix?: string;
   stars?: LockedStarDef[];
+  /** Override the reduced-motion flag; falls back to the media query if unset. */
+  reduceMotion?: boolean;
   /** Fired once when a given star finishes unlocking. */
   onUnlock?: (id: string) => void;
 }
@@ -265,9 +267,11 @@ function LockedStarNode({ def, storageKey, reduceMotion, coarse, onUnlock }: Sta
 export default function LockedConstellation({
   storagePrefix = "zk:lstar",
   stars = DEFAULT_STARS,
+  reduceMotion: reduceMotionProp,
   onUnlock,
 }: LockedConstellationProps) {
-  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const reduceMotionQuery = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const reduceMotion = reduceMotionProp ?? reduceMotionQuery;
   const coarse = useMediaQuery("(pointer: coarse)");
 
   const nodes = useMemo(
