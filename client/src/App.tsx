@@ -18,6 +18,7 @@ import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
 import Checkout from "@/pages/checkout";
 import Admin from "@/pages/admin";
+import Perks from "@/pages/perks";
 import Members from "@/pages/members";
 import UniversePage from "@/pages/universe";
 import ClubsPage from "@/pages/clubs";
@@ -57,6 +58,7 @@ function AppRouter() {
       <Route path="/dashboard"><LevelRoute><Dashboard /></LevelRoute></Route>
       <Route path="/checkout" component={Checkout} />
       <Route path="/admin"><LevelRoute><Admin /></LevelRoute></Route>
+      <Route path="/admin/perks"><LevelRoute><Perks /></LevelRoute></Route>
       <Route path="/members"><LevelRoute><Members /></LevelRoute></Route>
       <Route path="/members/:id"><LevelRoute><MemberProfile /></LevelRoute></Route>
       <Route path="/universe"><LevelRoute><UniversePage /></LevelRoute></Route>

@@ -200,6 +200,13 @@ export default function Navbar() {
                   </Button>
                 </Link>
               )}
+              {canFeature("admin") && (
+                <Link href="/admin/perks">
+                  <Button variant="ghost" size="sm">
+                    Perks
+                  </Button>
+                </Link>
+              )}
               <Button
                 variant="ghost"
                 size="sm"
@@ -266,6 +273,11 @@ export default function Navbar() {
                   {canFeature("admin") && (
                     <Link href="/admin" onClick={() => setOpen(false)}>
                       <Button variant="ghost" className="w-full">Admin</Button>
+                    </Link>
+                  )}
+                  {canFeature("admin") && (
+                    <Link href="/admin/perks" onClick={() => setOpen(false)}>
+                      <Button variant="ghost" className="w-full">Perks</Button>
                     </Link>
                   )}
                   <Button variant="ghost" className="w-full" onClick={() => { setOpen(false); logout(); }}>
