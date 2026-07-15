@@ -1,0 +1,313 @@
+/* ZACKERZ Universe — UI overlay styles.
+   Minimal, luxurious, glassmorphic. Gold + cream on deep black. */
+
+.zk-universe-root {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: #04050a;
+  font-family: var(--font-sans), Satoshi, Inter, system-ui, sans-serif;
+  color: #f1ede4;
+}
+
+.zk-universe-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  touch-action: none;
+}
+
+/* ----- cinematic intro gate ----- */
+.zk-universe-gate {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #04050a;
+  transition: opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.zk-universe-gate__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+  text-align: center;
+  padding: 2rem;
+}
+.zk-universe-gate__mark {
+  font-family: var(--font-serif), "Instrument Serif", Georgia, serif;
+  font-size: clamp(2.6rem, 7vw, 4.4rem);
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  color: #f1ede4;
+  line-height: 1;
+  background: linear-gradient(180deg, #fbf3df 0%, #d4a84b 70%, #9a7327 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 28px rgba(212, 168, 75, 0.25));
+}
+.zk-universe-gate__sub {
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(241, 237, 228, 0.5);
+}
+.zk-universe-enter {
+  margin-top: 0.6rem;
+  appearance: none;
+  border: 1px solid rgba(212, 168, 75, 0.45);
+  background: rgba(212, 168, 75, 0.06);
+  color: #f5d27a;
+  padding: 0.85rem 2.4rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: blur(8px);
+}
+.zk-universe-enter:hover,
+.zk-universe-enter:focus-visible {
+  background: rgba(212, 168, 75, 0.16);
+  border-color: rgba(212, 168, 75, 0.8);
+  box-shadow: 0 0 30px -6px rgba(212, 168, 75, 0.5);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+/* ----- black fade overlay (holds during intro silence) ----- */
+.zk-universe-black {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: #04050a;
+  pointer-events: none;
+}
+
+/* ----- ZACKERZ wordmark (settles in late) ----- */
+.zk-universe-wordmark {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  pointer-events: none;
+  text-align: center;
+  /* opacity + letter-spacing are driven per-frame by JS; no CSS transition */
+}
+.zk-universe-wordmark__text {
+  font-family: var(--font-serif), "Instrument Serif", Georgia, serif;
+  font-size: clamp(2rem, 5.5vw, 3.4rem);
+  letter-spacing: 0.5em;
+  text-indent: 0.5em;
+  background: linear-gradient(180deg, #fbf3df 0%, #d4a84b 75%, #9a7327 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 22px rgba(212, 168, 75, 0.22));
+}
+.zk-universe-wordmark__eyebrow {
+  margin-top: 1rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(241, 237, 228, 0.42);
+}
+
+/* ----- vignette ----- */
+.zk-universe-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(4, 5, 10, 0) 38%,
+    rgba(4, 5, 10, 0.55) 100%
+  );
+}
+
+/* ----- audio control ----- */
+.zk-universe-audio {
+  position: absolute;
+  bottom: 1.6rem;
+  right: 1.6rem;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(241, 237, 228, 0.12);
+  background: rgba(8, 10, 16, 0.55);
+  backdrop-filter: blur(10px);
+  transition: opacity 0.6s ease;
+}
+.zk-universe-audio__btn {
+  appearance: none;
+  background: none;
+  border: none;
+  color: rgba(241, 237, 228, 0.8);
+  cursor: pointer;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition: color 0.3s ease, background 0.3s ease;
+}
+.zk-universe-audio__btn:hover {
+  color: #f5d27a;
+  background: rgba(212, 168, 75, 0.1);
+}
+.zk-universe-audio__slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 84px;
+  height: 2px;
+  background: rgba(241, 237, 228, 0.2);
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+}
+.zk-universe-audio__slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #d4a84b;
+  box-shadow: 0 0 8px rgba(212, 168, 75, 0.6);
+}
+.zk-universe-audio__slider::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: none;
+  border-radius: 50%;
+  background: #d4a84b;
+}
+
+/* ----- hint ----- */
+.zk-universe-hint {
+  position: absolute;
+  bottom: 1.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  font-size: 0.6rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(241, 237, 228, 0.34);
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ----- achievement tooltip (glassmorphism) ----- */
+.zk-star-tip {
+  pointer-events: auto;
+  width: 220px;
+  padding: 1rem 1.1rem 1.1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(212, 168, 75, 0.28);
+  background: linear-gradient(
+    160deg,
+    rgba(20, 22, 30, 0.78) 0%,
+    rgba(10, 12, 18, 0.72) 100%
+  );
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 18px 50px -18px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(241, 237, 228, 0.06);
+  color: #f1ede4;
+  transform-origin: center bottom;
+  animation: zk-tip-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes zk-tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.zk-star-tip__eyebrow {
+  font-size: 0.56rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(212, 168, 75, 0.8);
+  margin: 0 0 0.5rem;
+}
+.zk-star-tip__title {
+  font-family: var(--font-serif), "Instrument Serif", Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.15;
+  color: #f5e6bd;
+  margin: 0 0 0.45rem;
+}
+.zk-star-tip__body {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: rgba(241, 237, 228, 0.72);
+  margin: 0 0 0.85rem;
+}
+.zk-star-tip__body--done {
+  color: rgba(212, 168, 75, 0.85);
+  font-style: italic;
+}
+.zk-star-tip__reward {
+  display: inline-block;
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #04050a;
+  background: linear-gradient(180deg, #f5d27a, #d4a84b);
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  margin-bottom: 0.7rem;
+}
+.zk-star-tip__cta {
+  appearance: none;
+  border: 1px solid rgba(212, 168, 75, 0.5);
+  background: rgba(212, 168, 75, 0.08);
+  color: #f5d27a;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: inherit;
+}
+.zk-star-tip__cta:hover,
+.zk-star-tip__cta:focus-visible {
+  background: rgba(212, 168, 75, 0.2);
+  border-color: rgba(212, 168, 75, 0.85);
+  box-shadow: 0 0 20px -6px rgba(212, 168, 75, 0.55);
+  outline: none;
+}
+
+@media (max-width: 640px) {
+  .zk-universe-audio__slider {
+    width: 56px;
+  }
+  .zk-universe-audio {
+    bottom: 1.1rem;
+    right: 1.1rem;
+  }
+  /* stack the hint ABOVE the audio control so they never overlap on narrow screens */
+  .zk-universe-hint {
+    bottom: 3.8rem;
+    font-size: 0.52rem;
+    letter-spacing: 0.26em;
+    white-space: normal;
+    max-width: 72vw;
+  }
+}
