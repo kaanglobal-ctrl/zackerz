@@ -1,0 +1,286 @@
+/* Locked constellation — a spread of locked mission "map nodes" across the
+   universe scene. Each node is a comic-book starburst with a lock, a dimmed
+   glow while locked, and a hover tooltip stating the exact unlock requirement.
+   Shares the ZACKERZ palette with the Star Unlock mission overlay (gold
+   #d4a84b, neon-blue #4aa3ff). Multi-stage motion lives here; layout in JSX. */
+
+.zk-constellation {
+  --zk-gold: #d4a84b;
+  --zk-gold-deep: #b8873a;
+  --zk-gold-soft: #e6c877;
+  --zk-blue: #4aa3ff;
+  --zk-blue-soft: #8cc5ff;
+  --zk-surface: rgba(14, 16, 22, 0.94);
+  --zk-border: rgba(255, 255, 255, 0.1);
+  --zk-text: #f3efe6;
+  --zk-text-muted: #a79fb0;
+
+  --zk-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --zk-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --zk-ring-focus: 0 0 0 3px rgba(74, 163, 255, 0.85), 0 0 0 6px rgba(74, 163, 255, 0.28);
+
+  position: absolute;
+  inset: 0;
+  pointer-events: none; /* only the nodes capture pointer events */
+}
+
+/* ---------- NODE ---------- */
+.zk-lstar {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.zk-lstar__hit {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 64px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* accent + glow tint are supplied per-node via inline --zk-accent / --zk-glow */
+}
+.zk-lstar__hit:focus-visible {
+  outline: none;
+  box-shadow: var(--zk-ring-focus);
+}
+/* enlarge the hit target past the art without changing the visual */
+.zk-lstar__hit::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+}
+.zk-lstar[data-state="locked"] .zk-lstar__hit {
+  cursor: help;
+}
+
+.zk-lstar__scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.zk-lstar__glow {
+  position: absolute;
+  width: 150%;
+  height: 150%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--zk-glow) 0%, transparent 66%);
+  opacity: 0.18;
+  transform: scale(0.7);
+  filter: blur(2px);
+  transition: opacity 220ms var(--zk-ease-out), transform 220ms var(--zk-ease-out);
+}
+
+.zk-lstar__shockwave {
+  position: absolute;
+  width: 108%;
+  height: 108%;
+  border-radius: 50%;
+  border: 2px solid var(--zk-accent);
+  opacity: 0;
+}
+
+.zk-lstar__glyph {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: scale(0.94);
+  opacity: 0.55;
+  filter: saturate(0.3) brightness(0.68);
+  transition: transform 220ms var(--zk-ease-out), filter 220ms var(--zk-ease-out),
+    opacity 220ms var(--zk-ease-out);
+}
+/* halftone spark accents dimmed while locked */
+.zk-lstar__spark {
+  opacity: 0.35;
+  transition: opacity 220ms var(--zk-ease-out);
+}
+
+.zk-lstar[data-state="locked"] .zk-lstar__hit:hover .zk-lstar__glyph,
+.zk-lstar[data-state="locked"] .zk-lstar__hit:focus-visible .zk-lstar__glyph {
+  transform: scale(1.03);
+  opacity: 0.72;
+  filter: saturate(0.55) brightness(0.92);
+}
+.zk-lstar[data-state="locked"] .zk-lstar__hit:hover .zk-lstar__glow,
+.zk-lstar[data-state="locked"] .zk-lstar__hit:focus-visible .zk-lstar__glow {
+  opacity: 0.32;
+  transform: scale(0.85);
+}
+
+.zk-lstar__lock {
+  position: absolute;
+  width: 30%;
+  height: 30%;
+  transition: opacity 180ms linear, transform 180ms linear;
+}
+
+/* unlocking choreography */
+.zk-lstar[data-state="unlocking"] .zk-lstar__glyph {
+  animation: zk-lstar-burst 640ms var(--zk-ease-pop) forwards;
+}
+.zk-lstar[data-state="unlocking"] .zk-lstar__spark {
+  animation: zk-lstar-spark 640ms var(--zk-ease-out) forwards;
+}
+.zk-lstar[data-state="unlocking"] .zk-lstar__lock {
+  animation: zk-lstar-lock-release 320ms var(--zk-ease-out) forwards;
+}
+.zk-lstar[data-state="unlocking"] .zk-lstar__glow {
+  animation: zk-lstar-glow 640ms var(--zk-ease-out) forwards;
+}
+.zk-lstar[data-state="unlocking"] .zk-lstar__shockwave {
+  animation: zk-lstar-shock 560ms var(--zk-ease-out) forwards;
+}
+
+/* unlocked idle */
+.zk-lstar[data-state="unlocked"] .zk-lstar__glyph {
+  opacity: 1;
+  filter: saturate(1) brightness(1.08);
+  transform: scale(1);
+}
+.zk-lstar[data-state="unlocked"] .zk-lstar__spark {
+  opacity: 0.95;
+}
+.zk-lstar[data-state="unlocked"] .zk-lstar__lock {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.5);
+}
+.zk-lstar[data-state="unlocked"] .zk-lstar__glow {
+  opacity: 0.5;
+  transform: scale(1);
+  animation: zk-lstar-twinkle 2.6s ease-in-out infinite;
+}
+.zk-lstar[data-state="unlocked"] .zk-lstar__hit:hover .zk-lstar__glyph {
+  transform: scale(1.06);
+}
+
+@keyframes zk-lstar-burst {
+  0% { transform: scale(0.9); opacity: 0.5; filter: saturate(0.3) brightness(0.68); }
+  35% { transform: scale(1.3); opacity: 1; filter: saturate(1.4) brightness(1.25); }
+  60% { transform: scale(1.05); }
+  100% { transform: scale(1); opacity: 1; filter: saturate(1) brightness(1.08); }
+}
+@keyframes zk-lstar-spark {
+  0% { opacity: 0.35; }
+  40% { opacity: 1; }
+  100% { opacity: 0.95; }
+}
+@keyframes zk-lstar-lock-release {
+  0% { transform: translateY(0) rotate(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-12px) rotate(18deg) scale(0.5); opacity: 0; }
+}
+@keyframes zk-lstar-glow {
+  0% { transform: scale(0.6); opacity: 0; }
+  55% { opacity: 1; }
+  100% { transform: scale(1); opacity: 0.5; }
+}
+@keyframes zk-lstar-shock {
+  0% { transform: scale(0.8); opacity: 0.85; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+@keyframes zk-lstar-twinkle {
+  0%, 100% { opacity: 0.62; }
+  50% { opacity: 0.9; }
+}
+
+/* ---------- TOOLTIP ---------- */
+.zk-lstar__tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  transform: translate(-50%, 6px);
+  width: max-content;
+  max-width: 240px;
+  text-align: left;
+  background: var(--zk-surface);
+  border: 1px solid var(--zk-border);
+  border-radius: 12px;
+  padding: 11px 13px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms var(--zk-ease-out), transform 200ms var(--zk-ease-out),
+    visibility 0s linear 200ms;
+  z-index: 6;
+}
+.zk-lstar__tip.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition: opacity 200ms var(--zk-ease-out), transform 200ms var(--zk-ease-out),
+    visibility 0s;
+}
+.zk-lstar__tip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--zk-surface);
+}
+.zk-lstar__tip-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--zk-accent);
+  margin: 0 0 5px;
+}
+.zk-lstar__tip-eyebrow svg {
+  width: 11px;
+  height: 11px;
+}
+.zk-lstar__tip-body {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--zk-text);
+  margin: 0;
+}
+.zk-lstar__tip-hint {
+  display: block;
+  margin-top: 7px;
+  font-size: 11px;
+  color: var(--zk-text-muted);
+}
+
+/* screen-reader-only text */
+.zk-lstar__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zk-lstar * {
+    animation: none !important;
+    transition-duration: 120ms !important;
+  }
+  .zk-lstar[data-state="unlocking"] .zk-lstar__glyph,
+  .zk-lstar[data-state="unlocked"] .zk-lstar__glyph {
+    opacity: 1;
+    filter: saturate(1) brightness(1.08);
+    transform: scale(1);
+  }
+  .zk-lstar[data-state="unlocking"] .zk-lstar__lock,
+  .zk-lstar[data-state="unlocked"] .zk-lstar__lock {
+    opacity: 0;
+  }
+}

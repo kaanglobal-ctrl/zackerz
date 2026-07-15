@@ -3,6 +3,7 @@ import * as THREE from "three";
 import * as Lucide from "lucide-react";
 import { UNIVERSE_SECTIONS, RING_RADII, type UniverseSection } from "@/lib/member-universe";
 import StarUnlockMission from "@/components/star-unlock-mission";
+import LockedConstellation from "@/components/locked-constellation";
 
 // Render a lucide icon by name as a thin monoline "skeleton" glyph — outline only,
 // fine stroke, no fill — keeps a refined, uniform look across all sections.
@@ -604,6 +605,20 @@ export default function MemberUniverseHero() {
           }`}
         >
           Drag the globe · tap a node to explore
+        </div>
+      )}
+
+      {/* Locked constellation — multiple locked mission nodes spread across the
+          scene. The container is click-through so the globe stays draggable;
+          only the individual star nodes capture pointer events. */}
+      {!prefersReduced && (
+        <div
+          className={`absolute inset-0 z-40 transition-opacity duration-700 ${
+            ready ? "opacity-100" : "opacity-0"
+          }`}
+          data-testid="universe-locked-constellation"
+        >
+          <LockedConstellation />
         </div>
       )}
 
