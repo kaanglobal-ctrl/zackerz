@@ -4,6 +4,13 @@ import { randomBytes } from "node:crypto";
 import { storage, hashPassword, verifyPassword, sanitize, computeGateStatus } from "./storage";
 import { supabase } from "./supabase";
 import {
+  PERKS, type MemberLevel, MEMBER_LEVELS,
+} from "../shared/perks";
+import {
+  buildUsageCosts, buildProvisioning, buildCredentials,
+  PerkNotImplementedError, type MemberRef,
+} from "./perks";
+import {
   insertUserSchema, insertApplicationSchema, insertMembershipSchema,
   insertRsvpSchema, profileUpdateSchema, TIERS,
   insertPostSchema, insertCommentSchema, insertMessageSchema,
@@ -581,6 +588,77 @@ export async function registerRoutes(
       );
       res.status(201).json({ message });
     } catch (e) { next(e); }
+  });
+
+  // ---------- Perks (Flight Deck admin control) ----------
+  // V1 scaffold: perk catalog is served from shared/perks.ts; usage / cost /
+  // provisioning / credential summaries are deterministic MOCK data (see
+  // server/perks.ts) until the V2 proxy + Supabase counters are wired. All
+  // routes are admin-only, matching the merit-award / applications pattern.
+
+  async function memberRefs(): Promise<MemberRef[]> {
+    const members = await storage.listMembers();
+    return members.map((m) => ({
+      id: m.id,
+      name: m.fullName || m.username || `#${m.id}`,
+    }));
+  }
+
+  // Perk catalog + config (definitions + Levels for the quota UI).
+  app.get("/api/perks", requireAuth, requireAdmin, (_req, res) => {
+    res.json({ perks: PERKS, levels: MEMBER_LEVELS });
+  });
+
+  // Usage & Costs panel — per-perk meters + quota-by-Level table.
+  app.get("/api/perks/usage", requireAuth, requireAdmin, async (_req, res, next) => {
+    try {
+      res.json(buildUsageCosts(await memberRefs()));
+    } catch (e) { next(e); }
+  });
+
+  // Provisioning panel — seat/external perk status counts.
+  app.get("/api/perks/provisioning", requireAuth, requireAdmin, async (_req, res, next) => {
+    try {
+      res.json(buildProvisioning(await memberRefs()));
+    } catch (e) { next(e); }
+  });
+
+  // Credentials panel — issued verifiable credentials + verification links.
+  app.get("/api/perks/credentials", requireAuth, requireAdmin, async (_req, res, next) => {
+    try {
+      res.json(buildCredentials(await memberRefs()));
+    } catch (e) { next(e); }
+  });
+
+  // Quota config — stub. TODO(V2): persist per-Level quota to Supabase.
+  app.patch("/api/perks/quota", requireAuth, requireAdmin, (req, res) => {
+    const { perkKey, level, limit } = req.body ?? {};
+    if (!perkKey || !MEMBER_LEVELS.includes(Number(level) as MemberLevel) || limit == null) {
+      return res.status(400).json({ message: "perkKey, level (1-5) and limit are required" });
+    }
+    res.status(501).json({ message: "Quota config is not implemented in V1", perkKey });
+  });
+
+  // Provisioning mutation — stub. TODO(V2): upsert member_perk_access + call
+  // the vendor provisioning/offboarding API.
+  app.patch("/api/perks/provisioning", requireAuth, requireAdmin, (req, res) => {
+    const { memberId, perkKey, status } = req.body ?? {};
+    if (!memberId || !perkKey || !["active", "revoked", "pending"].includes(status)) {
+      return res.status(400).json({ message: "memberId, perkKey and status (active|revoked|pending) are required" });
+    }
+    res.status(501).json({ message: "Provisioning changes are not implemented in V1", perkKey });
+  });
+
+  // Metered-perk proxy — documented shape only in V1. Each feature maps to a
+  // service stub in server/perks.ts and returns 501 until the V2 vendor proxy
+  // is wired (see the proxy architecture comment there and §6 of the spec).
+  //   POST /api/perks/ai | translate | image | voice | research
+  app.post("/api/perks/:feature", requireAuth, (req, res) => {
+    const feature = String(req.params.feature);
+    const known = ["ai", "translate", "image", "voice", "research"];
+    if (!known.includes(feature)) return res.status(404).json({ message: "Unknown perk feature" });
+    const err = new PerkNotImplementedError(feature);
+    res.status(err.status).json({ message: err.message, feature });
   });
 
   return _httpServer;

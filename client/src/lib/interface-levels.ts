@@ -188,6 +188,7 @@ export const ROUTE_MIN_LEVEL: Record<string, InterfaceLevel> = {
   "/members": "universe",
   "/universe": "universe",
   "/admin": "admin",
+  "/admin/perks": "admin",
 };
 
 // Match a concrete location (which may include params like /members/12 or
