@@ -13,6 +13,7 @@ import {
   type ReactNode,
   type MutableRefObject,
 } from "react";
+import type * as THREE from "three";
 import type { QualityProfile } from "./config";
 import type { Achievement } from "./data/achievements";
 
@@ -21,6 +22,12 @@ export interface PointerState {
   y: number;
   tx: number;
   ty: number;
+}
+
+/** Cinematic navigation target — a star the camera is traveling toward. */
+export interface FocusState {
+  id: string | null;
+  obj: THREE.Object3D | null;
 }
 
 export interface UniverseContextValue {
@@ -40,6 +47,12 @@ export interface UniverseContextValue {
   };
   /** Performance Engine callback — sustained low FPS downgrades the tier. */
   reportFps?: (fps: number) => void;
+  /** Cinematic navigation: the star the camera is traveling to (null = home). */
+  focusRef: MutableRefObject<FocusState>;
+  /** Reactive focus id (for the overlay return control). */
+  focusId: string | null;
+  /** Travel to a star (pass its Object3D), or pass null to return home. */
+  setFocus: (id: string | null, obj: THREE.Object3D | null) => void;
 }
 
 const UniverseContext = createContext<UniverseContextValue | null>(null);

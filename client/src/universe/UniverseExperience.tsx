@@ -16,6 +16,7 @@ import "./universe.css";
 import {
   UniverseProvider,
   type UniverseContextValue,
+  type FocusState,
 } from "./UniverseContext";
 import {
   useReducedMotion,
@@ -40,12 +41,22 @@ export default function UniverseExperience() {
   const audio = useAmbientAudio();
   const [entered, setEntered] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
+  const focusRef = useRef<FocusState>({ id: null, obj: null });
+  const [focusId, setFocusId] = useState<string | null>(null);
 
   const enter = useCallback(() => {
     audio.start();
     introStart.current = performance.now();
     setEntered(true);
   }, [audio]);
+
+  const setFocus = useCallback(
+    (id: string | null, obj: THREE.Object3D | null) => {
+      focusRef.current = { id, obj };
+      setFocusId(id);
+    },
+    []
+  );
 
   const ctx = useMemo<UniverseContextValue>(
     () => ({
@@ -62,6 +73,9 @@ export default function UniverseExperience() {
         justUnlocked: achievements.justUnlocked,
       },
       reportFps,
+      focusRef,
+      focusId,
+      setFocus,
     }),
     [
       profile,
@@ -72,6 +86,8 @@ export default function UniverseExperience() {
       achievements.unlock,
       achievements.justUnlocked,
       reportFps,
+      focusId,
+      setFocus,
     ]
   );
 
@@ -116,6 +132,7 @@ export default function UniverseExperience() {
           gl.outputColorSpace = THREE.SRGBColorSpace;
         }}
         onContextMenu={(e) => e.preventDefault()}
+        onPointerMissed={() => setFocus(null, null)}
         onError={() => setWebglFailed(true)}
       >
         <color attach="background" args={["#04050a"]} />
@@ -133,6 +150,8 @@ export default function UniverseExperience() {
         audio={audio}
         introStartRef={introStart}
         isTouch={isTouch}
+        focusId={focusId}
+        onReturn={() => setFocus(null, null)}
       />
     </div>
   );

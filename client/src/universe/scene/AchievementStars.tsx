@@ -137,11 +137,13 @@ function AchievementStar({
   starTex,
   lockTex,
 }: StarProps) {
+  const { introProgress, setFocus, focusId } = useUniverse();
   const [hovered, setHovered] = useState(false);
   const starRef = useRef<THREE.Sprite>(null);
   const starMatRef = useRef<THREE.SpriteMaterial>(null);
   const lockRef = useRef<THREE.Sprite>(null);
   const lockMatRef = useRef<THREE.SpriteMaterial>(null);
+  const groupRef = useRef<THREE.Group>(null);
   const hoverAmt = useRef(0);
   const lockReveal = useRef(0);
   const hoverTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -167,13 +169,15 @@ function AchievementStar({
 
     if (starRef.current) {
       const twinkle = 0.85 + 0.15 * Math.sin(t * (1.2 + seed));
+      const focusBoost = focusId === id ? 1.5 : 1;
       const s =
-        baseScale * twinkle * (1 + hoverAmt.current * 0.35) * (unlocked ? 1.25 : 1);
+        baseScale * twinkle * (1 + hoverAmt.current * 0.35) * (unlocked ? 1.25 : 1) * focusBoost;
       starRef.current.scale.setScalar(s);
-      // slow orbit drift around its shell anchor
+      // slow orbit drift around its shell anchor (the group is already
+      // positioned at the shell anchor, so drift is local to the origin)
       const ang = t * 0.05 + seed * 6;
-      starRef.current.position.x = position[0] + Math.sin(ang) * 0.04;
-      starRef.current.position.y = position[1] + Math.cos(ang * 0.8) * 0.04;
+      starRef.current.position.x = Math.sin(ang) * 0.04;
+      starRef.current.position.y = Math.cos(ang * 0.8) * 0.04;
     }
     if (starMatRef.current) {
       const glow = unlocked ? 1 : 0.7 + hoverAmt.current * 0.5;
@@ -191,11 +195,22 @@ function AchievementStar({
     }
   });
 
-  const handleEnter = () => setHovered(true);
-  const handleLeave = () => setHovered(false);
+  const handleEnter = () => {
+    setHovered(true);
+    document.body.style.cursor = "pointer";
+  };
+  const handleLeave = () => {
+    setHovered(false);
+    document.body.style.cursor = "auto";
+  };
+  const handleTravel = () => {
+    // only allow travel once the universe is live
+    if (introProgress.current <= 0.85) return;
+    setFocus(id, groupRef.current);
+  };
 
   return (
-    <group position={position}>
+    <group position={position} ref={groupRef}>
       {/* the hand-drawn star */}
       <sprite
         ref={starRef}
@@ -208,6 +223,10 @@ function AchievementStar({
         onPointerDown={(e) => {
           e.stopPropagation();
           if (!unlocked) handleEnter();
+        }}
+        onClick={(e) => {
+          e.stopPropagation();
+          handleTravel();
         }}
         onPointerMove={(e) => e.stopPropagation()}
       >
@@ -237,15 +256,16 @@ function AchievementStar({
       {/* golden unlock burst */}
       <UnlockBurst active={justUnlocked} />
 
-      {/* glassmorphism tooltip */}
-      {hovered && (
+      {/* glassmorphism tooltip — hidden while this star is the travel focus
+          (the drei Html scales with proximity and would overwhelm up close) */}
+      {hovered && focusId !== id && (
         <Html
           center
           distanceFactor={9}
           position={[0, baseScale * 1.4, 0]}
           style={{ pointerEvents: "none" }}
         >
-          <div className="zk-star-tip" style={{ pointerEvents: "auto" }}>
+          <div className="zk-star-tip" style={{ pointerEvents: "none" }}>
             {unlocked ? (
               <>
                 <p className="zk-star-tip__title">{title}</p>
@@ -262,6 +282,7 @@ function AchievementStar({
                 <button
                   type="button"
                   className="zk-star-tip__cta"
+                  style={{ pointerEvents: "auto" }}
                   onClick={(e) => {
                     e.stopPropagation();
                     onUnlock(id);

@@ -15,6 +15,8 @@ interface OverlayProps {
   audio: AmbientAudioController;
   introStartRef: React.MutableRefObject<number>;
   isTouch: boolean;
+  focusId: string | null;
+  onReturn: () => void;
 }
 
 export function UniverseOverlay({
@@ -23,9 +25,20 @@ export function UniverseOverlay({
   audio,
   introStartRef,
   isTouch,
+  focusId,
+  onReturn,
 }: OverlayProps) {
   const [elapsed, setElapsed] = useState(0);
   const rafRef = useRef<number>(0);
+
+  // Esc returns to the home vantage
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && focusId) onReturn();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [focusId, onReturn]);
 
   // drive DOM intro state from the shared intro timeline (ref → state, throttled)
   useEffect(() => {
@@ -77,6 +90,24 @@ export function UniverseOverlay({
         className="zk-universe-black"
         style={{ opacity: entered ? blackOpacity : 0 }}
       />
+
+      {/* return-to-home control when traveling to a star */}
+      <button
+        type="button"
+        className="zk-universe-return"
+        style={{
+          opacity: focusId ? 1 : 0,
+          pointerEvents: focusId ? "auto" : "none",
+        }}
+        onClick={onReturn}
+        aria-label="Return to the Universe"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M19 12H5" />
+          <path d="m12 19-7-7 7-7" />
+        </svg>
+        Return to the Universe
+      </button>
 
       {/* vignette */}
       <div className="zk-universe-vignette" />
