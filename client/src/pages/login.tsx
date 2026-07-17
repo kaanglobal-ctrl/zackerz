@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Trident } from "@/components/logo";
 import { Link, useLocation } from "wouter";
+import { getRedirectPath, setRedirectPath } from "@/lib/session";
 
 export default function Login() {
   const { login, register, isLoading } = useAuth();
@@ -30,7 +31,9 @@ export default function Login() {
         await register(form);
         toast({ title: "Account created." });
       }
-      navigate("/dashboard");
+      const intended = getRedirectPath();
+      setRedirectPath(null);
+      navigate(intended && intended !== "/login" ? intended : "/");
     } catch (err) {
       toast({
         title: "Something went wrong",
