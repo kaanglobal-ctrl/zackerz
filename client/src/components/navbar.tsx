@@ -148,9 +148,11 @@ export default function Navbar() {
           className={cn(
             "hidden items-center gap-2 md:flex",
             // On the Universe route the nav collapses to a single (blue, active)
-            // Universe pill. Anchor it to the left, just after the logo, instead
-            // of letting justify-between float it toward the center.
-            onUniverse && "ml-4 sm:ml-6 mr-auto"
+            // Universe pill. Pin it hard-left, tight against the logo, instead of
+            // letting justify-between float it toward the center. mr-auto pushes
+            // the right-side controls to the far edge and, since this nav is
+            // md:flex only, never disturbs the mobile hamburger layout.
+            onUniverse && "ml-2 sm:ml-3 mr-auto"
           )}
         >
           {isAuthenticated
